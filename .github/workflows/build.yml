@@ -2,14 +2,7 @@ name: Build WinShellFM
 
 # Builds WinShellFM_x86.exe / WinShellFM_x64.exe and the Setup installers (WinShellFM_Setup_x86.exe / _x64.exe) with MinGW-w64 and checks them.
 # Runs on every push (any branch), every pull request, every tag and by hand
-# (Actions tab > Build WinShellFM > Run workflow).
-
-on:
-  push:
-    branches: ['**']
-    tags: ['v*']
-  pull_request:
-  workflow_dispatch:
+# (Actions tab > Build WinShellFM > Run workflow
 
 permissions:
   contents: write
