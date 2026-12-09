@@ -24,8 +24,8 @@ payload_x86.exe: WinShellFM_x86.exe
 payload_x64.exe: WinShellFM_x64.exe
 	cp $< $@
 
-setup_x86.o: setup.rc app.ico payload_x86.exe payload_x64.exe
-	i686-w64-mingw32-windres setup.rc -O coff -o $@
+setup_x86.o: setup.rc app.ico payload_x86.exe
+	i686-w64-mingw32-windres -DONLY_X86 setup.rc -O coff -o $@
 setup_x64.o: setup.rc app.ico payload_x86.exe payload_x64.exe
 	x86_64-w64-mingw32-windres setup.rc -O coff -o $@
 

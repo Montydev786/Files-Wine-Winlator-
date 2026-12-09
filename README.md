@@ -200,7 +200,7 @@ them and send what looks wrong. The document previewer upgrade (Office old/new, 
 5. **Extract window browses like WinRAR / 7-Zip**: all folders and files of the archive are listed (name, size, packed, date); open folders, tick what to extract.
 6. **Up to 4 file lists side by side**: every folder tab has a **pin button beside its close button**. A pinned tab is shown as a second / third / fourth
    file list inside the main area (automatic layout, side by side, stacked or grid - *View > Pane layout*). **F6** moves between lists, *Copy / Move to other
-   pane*, *Swap panes*, *Close side panes*. The panes are remembered with the session. (No draggable dividers yet.)
+   pane*, *Swap panes*, *Close side panes*. The panes are remembered with the session. (Dividers became draggable in Batch 13.)
 7. **Layout editor fixed**: elements no longer disappear after clicks (override slots were being used up), the tool panel stays on screen in small windows,
    drags are kept inside the window, **Ctrl+Z / Ctrl+Y** undo / redo, the panel buttons wrap.
 8. **Built-in Open / Save / Choose-folder dialog** in the app's theme: places (Desktop, Documents, Downloads, favourites, recent folders, drives),
@@ -233,6 +233,19 @@ picture-crop, polygon, compound-shape and rotated-picture drawing paths are only
   real PowerPoint-made `.ppt` files were not available for testing; `.pptx` rotation (other than 90/270), SmartArt, dash styles, shadows/effects,
   animations, transitions and notes are not shown, gradient fills are averaged to one colour and table styles are approximated.
 - Pages are built on the main thread: very large PDFs/decks can pause the window briefly.
+
+## Batch 13 - Winlator any-folder backup, icons, draggable panes, folder strip
+
+Nothing here has been run on Windows or Wine; the code compiles against the real headers (x86 + x64) and nothing more is claimed.
+
+1. **Winlator backup of any `Z:\home\*` folder.** Every folder in `Z:\home` is listed (xuser-N containers first). `.wine\dosdevices` and any other `.wine\dos*` folder is never included. Note: the external 7-Zip / WinRAR path only excludes `dosdevices`; the other `dos*` folders are skipped only by the built-in writer. Old `container=N` backups still restore.
+2. **Different icons.** Every command-strip button now has its own drawing (backup, restore, open, icon, link, zoom, lock, ...), and Winlator Backup in the navigation pane has its own container cube instead of the gamepad.
+3. **Draggable layout.** Drag the line between side-pane file lists to resize them (a session setting), drag a pane's title onto another pane to move it, and drag the line between the navigation pane and the file list (saved). File tabs were already movable by drag.
+4. **Folder strip.** Settings > View & files > *Folder strip*: effect (off, left bar, underline, fading glow, row tint, bar + tint) and colour (accent, each folder's own colour, custom). Off by default. This is my reading of the request; tell me if you meant something else.
+5. **Author picture freeze.** The About dialog kept the mouse capture while the picture window opened; the capture is now released and the picture closes through the normal message queue.
+6. **x86 Setup contains only the x86 program** (the x64 Setup still carries both).
+
+The default-settings backup you mentioned was not attached, so the defaults are unchanged.
 
 ## Optional helpers
 - RAR, 7z, bz2, xz etc.: place `7z.exe` (7-Zip) next to the app or install it. Creating RAR needs `rar.exe`.

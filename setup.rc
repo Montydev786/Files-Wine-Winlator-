@@ -1,7 +1,10 @@
 1 ICON "app.ico"
 
+/* the x86 Setup (-DONLY_X86) carries only the 32-bit program; the x64 Setup carries both */
 101 RCDATA "payload_x86.exe"
+#ifndef ONLY_X86
 102 RCDATA "payload_x64.exe"
+#endif
 
 1 VERSIONINFO
 FILEVERSION 3,1,0,0
