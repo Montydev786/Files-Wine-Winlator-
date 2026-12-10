@@ -247,6 +247,25 @@ Nothing here has been run on Windows or Wine; the code compiles against the real
 
 The default-settings backup you mentioned was not attached, so the defaults are unchanged.
 
+## Batch 14 / 15 - Winlator 7-Zip, fast game backups, defaults, drag and drop
+
+**Honest status: none of this has been run on Windows or Wine.** Every change compiles cleanly against the real Windows headers (clang syntax check, x86 and x64, 0 errors) and the pure-logic parts were tested on Linux, nothing more.
+
+- **Installed name** is now just `Files` (`Files.exe`, Start-menu entry, uninstaller entry).
+- **Default settings** are baked in from your `filesave2.json` (theme, view, sizes, pane layout, 7-Zip path `Z:\opt\apps\7-Zip\7zFM.exe`, ribbon text...). Personal lists (recent files, games, shortcuts, window position) are deliberately not baked in.
+- **Winlator 7-Zip scan**: the folder is `Z:\opt\apps\7-Zip` (with a hyphen). The scan now also tries `7zip`, `7Zip`, `7-zip` and any folder under `Z:\opt\apps` whose name equals "7zip" ignoring `-`, space and `_`. Matching is case-insensitive.
+- **Extract / list / archive-tab preview** use `7z.dll` from that folder through a hand-written COM bridge (no console 7-Zip exists in Winlator). Zip stays on the built-in engine. For 7z compression the 7zFM window is opened on the source folder (select and press Add). The bridge is untested COM code; if `7z.dll` has a different bitness than `Files.exe`, it cannot load.
+- **Game backups**: reading a `.gs` now only reads the small `_gamesave.txt` and the icon; restoring streams straight from the zip into the original folders and replaces files (read-only flag cleared). Every `.gs` in the Games backup folders is listed in the Games tab. Default folder `C:\Games\Backups\`. Winlator container backups go to the same folder. Backups never use 7-Zip/WinRAR any more (that option was removed).
+- **Backup preview, note and photo** (games and Winlator containers): the backup window shows the icon and name, an optional note and an optional photo. They are stored inside the `.gs` / `.wcb` and shown again in the restore window.
+- **Mouse**: file tabs and ribbon tabs can be dragged. Dragging from an unselected file or folder rubber-band selects in every view; dragging from an already selected item copies / moves (Ctrl = copy). Dragging out of the window hands the files to other programs as a normal file drop (CF_HDROP, OLE `DoDragDrop`). A drop that other programs report as "move" is NOT deleted from here, the list is just refreshed.
+- **Folder colour / strip**: one colour for all folders, or back to each folder's own; the strip effect applies to folders, files or both.
+- **List zoom** (ribbon, menu) for the file list only.
+- **Tools tab backup**: "With icons (.fmb)" or "Settings only (.json)"; restore accepts both.
+- **Open with > Choose another application** lists installed programs (Start menu / Desktop shortcuts, Program Files, `Z:\opt\apps`) with icons.
+- **Controls**: yes/no options are on/off switches, option lists use tick boxes, short choices are segmented groups, text values are text boxes.
+- **File dialog**: search box and a favourites star for the current folder.
+- **Desktop shortcut**: choose what it does when opened (show inside Files, open the file, open its folder), custom name and icon.
+
 ## Optional helpers
 - RAR, 7z, bz2, xz etc.: place `7z.exe` (7-Zip) next to the app or install it. Creating RAR needs `rar.exe`.
 - ZIP, TAR, TAR.GZ, GZ, ISO extract and ZIP/TAR/TGZ compress are built in.

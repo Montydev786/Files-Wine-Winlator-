@@ -17,12 +17,12 @@ BEGIN
     BLOCK "040904B0"
     BEGIN
       VALUE "CompanyName", "Monty"
-      VALUE "FileDescription", "Setup for Files (Winlator/Wine)"
+      VALUE "FileDescription", "Setup for Files"
       VALUE "FileVersion", "3.1.0.0"
       VALUE "InternalName", "WinShellFM_Setup"
       VALUE "LegalCopyright", "Made and developed by Monty - github.com/monty786-dev/Winlator-Files-Application"
       VALUE "OriginalFilename", "WinShellFM_Setup.exe"
-      VALUE "ProductName", "Files (Winlator/Wine)"
+      VALUE "ProductName", "Files"
       VALUE "ProductVersion", "3.1.0.0"
     END
   END

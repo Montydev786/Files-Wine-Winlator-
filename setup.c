@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Setup for "Files (Winlator/Wine)" by Monty
+   Setup for "Files" by Monty
    One program that
      - installs Files like a normal Windows application (Program Files folder, Start-menu entry, Wine desktop shortcut, "Programs" list entry)
      - and, when it is started as Uninstall.exe from the install folder, removes it again.
@@ -26,10 +26,10 @@
 #include <string.h>
 #include <wchar.h>
 
-#define APP_TITLE   L"Files (Winlator/Wine)"
-#define APP_FOLDER  L"Files (Winlator Wine)"
+#define APP_TITLE   L"Files"
+#define APP_FOLDER  L"Files"
 #define APP_VERSION L"3.1"
-#define APP_EXE     L"WinShellFM.exe"
+#define APP_EXE     L"Files.exe"
 #define UNINST_EXE  L"Uninstall.exe"
 #define LOG_FILE    L"install.log"
 #define REG_UNINST  L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\WinShellFM"
@@ -136,7 +136,7 @@ static int uninstall_all(const WCHAR *dir, int keepcfg) {
     step(55); if (ok) { RegDeleteKeyW(HKEY_LOCAL_MACHINE, REG_UNINST); RegDeleteKeyW(HKEY_CURRENT_USER, REG_UNINST); say(L"Removed the Programs list entry"); }
     step(70); if (ok) { del_try(lg); del_try(un); RemoveDirectoryW(dir); if (dir_exists(dir)) say(L"The folder %ls still holds other files and was kept.", dir); else say(L"Removed the folder %ls", dir); }
     if (ok && !keepcfg) { WCHAR pd[MAX_PATH], cd[MAX_PATH]; if (!GetEnvironmentVariableW(L"PROGRAMDATA", pd, MAX_PATH)) scpy(pd, MAX_PATH, L"C:\\ProgramData"); path_join(cd, MAX_PATH, pd, L"WinShell"); if (dir_exists(cd)) { rm_tree(cd); RemoveDirectoryW(cd); say(L"Removed settings, icons and backups (%ls)", cd); } }
-    step(100); say(ok ? L"Files (Winlator/Wine) was removed." : L"Removal was not completed."); return ok;
+    step(100); say(ok ? L"Files was removed." : L"Removal was not completed."); return ok;
 }
 
 /* ---------------- wizard window ---------------- */
@@ -158,14 +158,14 @@ static void show_page(int p) {
     clear_page(); g_page = p; WCHAR t[1200];
     switch (p) {
     case P_WELCOME:
-        heading(L"Welcome to the Files (Winlator/Wine) setup");
-        label(L"This setup installs Files (Winlator/Wine) - a file manager for Wine and Winlator - like a normal Windows application:\n\n  -  the program is copied to the Program Files folder\n  -  a shortcut is added to the Start menu (Programs)\n  -  a shortcut is placed on the Wine desktop (you choose)\n  -  it can be removed later from the Programs list or with Uninstall.exe", 214, 68, 404, 150);
+        heading(L"Welcome to the Files setup");
+        label(L"This setup installs Files - a file manager for Wine and Winlator - like a normal Windows application:\n\n  -  the program is copied to the Program Files folder\n  -  a shortcut is added to the Start menu (Programs)\n  -  a shortcut is placed on the Wine desktop (you choose)\n  -  it can be removed later from the Programs list or with Uninstall.exe", 214, 68, 404, 150);
         if (g_upgrade) { wfmt(t, 1200, L"An earlier installation was found in:\n%ls\nIt will be updated; your settings are kept.", g_old_dir); label(t, 214, 228, 404, 50); }
         wfmt(t, 1200, L"Version %ls   -   made and developed by Monty", APP_VERSION); label(t, 214, 292, 404, 22);
         label(L"Click Next to continue.", 214, 318, 404, 22); buttons(NULL, L"Next >", 0, 1, 1, NULL); break;
     case P_FOLDER: {
         heading(L"Where should Files be installed?");
-        label(L"Files (Winlator/Wine) will be installed in this folder. To use another folder, type it or press Browse.", 214, 62, 404, 36);
+        label(L"Files will be installed in this folder. To use another folder, type it or press Browse.", 214, 62, 404, 36);
         HWND e = mk(L"EDIT", O.dir, WS_BORDER | ES_AUTOHSCROLL | WS_TABSTOP, 214, 106, 318, 24, IDE_DIR, 0); SendMessageW(e, EM_SETLIMITTEXT, MAX_PATH - 20, 0);
         mk(L"BUTTON", L"Browse...", BS_PUSHBUTTON | WS_TABSTOP, 540, 105, 78, 26, IDB_BROWSE, 0);
         label(L"Program version:", 214, 152, 404, 20);
@@ -184,7 +184,7 @@ static void show_page(int p) {
         label(L"The Start menu shortcut also makes Files appear in the Apps / Programs tab of the file manager itself.", 214, 196, 404, 40); buttons(L"< Back", L"Next >", 1, 1, 1, NULL); break;
     case P_READY: {
         heading(L"Ready to install");
-        label(L"Setup will now install Files (Winlator/Wine) with these settings:", 214, 62, 404, 22);
+        label(L"Setup will now install Files with these settings:", 214, 62, 404, 22);
         wfmt(t, 1200, L"Folder:\r\n    %ls\r\nVersion:\r\n    %ls\r\nShortcuts:\r\n    Start menu: %ls\r\n    Wine desktop: %ls\r\n    Programs list: %ls", O.dir, arch_choice() == 2 ? L"64-bit (x64)" : L"32-bit (x86)", O.start ? L"yes" : L"no", O.desk ? L"yes" : L"no", O.reg ? L"yes" : L"no");
         mk(L"EDIT", t, WS_BORDER | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL, 214, 92, 404, 190, -1, 0); label(L"Click Install to start.", 214, 294, 404, 22); buttons(L"< Back", L"Install", 1, 1, 1, NULL); break; }
     case P_INSTALL: case U_WORK:
@@ -193,17 +193,17 @@ static void show_page(int p) {
         PostMessageW(g_wnd, WM_APP_GO, 0, 0); break;
     case P_FINISH:
         heading(g_ok ? L"Setup is complete" : L"Setup could not finish");
-        if (g_ok) { wfmt(t, 1200, L"Files (Winlator/Wine) was installed in:\n%ls\n\nOpen it from the Start menu, from the Wine desktop shortcut or from the installation folder.", O.dir); label(t, 214, 68, 404, 110); { HWND c = mk(L"BUTTON", L"Start Files (Winlator/Wine) now", BS_AUTOCHECKBOX | WS_TABSTOP, 224, 196, 394, 24, IDC_LAUNCH, 0); Button_SetCheck(c, O.launch); } }
+        if (g_ok) { wfmt(t, 1200, L"Files was installed in:\n%ls\n\nOpen it from the Start menu, from the Wine desktop shortcut or from the installation folder.", O.dir); label(t, 214, 68, 404, 110); { HWND c = mk(L"BUTTON", L"Start Files now", BS_AUTOCHECKBOX | WS_TABSTOP, 224, 196, 394, 24, IDC_LAUNCH, 0); Button_SetCheck(c, O.launch); } }
         else label(L"Something went wrong - the log of the last step is shown below. Go back to change the folder or close the programs that use the files, then try again.", 214, 68, 404, 60);
         if (!g_ok) { g_log = mk(L"LISTBOX", L"", WS_BORDER | WS_VSCROLL | LBS_NOSEL | LBS_NOINTEGRALHEIGHT, 214, 134, 404, 190, IDL_LOG, 0); for (int i = 0; i < g_nlines; i++) SendMessageW(g_log, LB_ADDSTRING, 0, (LPARAM)g_lines[i]); }
         buttons(g_ok ? NULL : L"< Back", L"Finish", !g_ok, 1, 0, NULL); EnableWindow(g_bcancel, FALSE); break;
     case U_CONFIRM:
-        heading(L"Remove Files (Winlator/Wine)");
-        wfmt(t, 1200, L"This removes Files (Winlator/Wine) from:\n%ls\n\nShortcuts and the Programs list entry are removed too.", O.dir); label(t, 214, 68, 404, 90);
+        heading(L"Remove Files");
+        wfmt(t, 1200, L"This removes Files from:\n%ls\n\nShortcuts and the Programs list entry are removed too.", O.dir); label(t, 214, 68, 404, 90);
         { HWND c = mk(L"BUTTON", L"Keep my settings, custom icons and backups", BS_AUTOCHECKBOX | WS_TABSTOP, 224, 176, 394, 24, IDC_KEEPCFG, 0); Button_SetCheck(c, O.keepcfg); }
         label(L"Turn this off to delete the settings folder as well.", 224, 204, 394, 22); buttons(NULL, L"Remove", 0, 1, 1, NULL); break;
     case U_FINISH:
-        heading(g_ok ? L"Files was removed" : L"Removal was not completed"); label(g_ok ? L"Files (Winlator/Wine) has been removed from this computer." : L"Some files could not be removed. Close Files (if it is running) and run the uninstaller again.", 214, 68, 404, 60);
+        heading(g_ok ? L"Files was removed" : L"Removal was not completed"); label(g_ok ? L"Files has been removed from this computer." : L"Some files could not be removed. Close Files (if it is running) and run the uninstaller again.", 214, 68, 404, 60);
         buttons(NULL, L"Finish", 0, 1, 0, NULL); EnableWindow(g_bcancel, FALSE); break;
     }
     InvalidateRect(g_wnd, NULL, TRUE);
@@ -223,7 +223,7 @@ static int valid_dir(void) {
     if (wcspbrk(O.dir + 2, L"<>\"|?*")) { MessageBoxW(g_wnd, L"The folder name contains characters that are not allowed.", APP_TITLE, MB_OK | MB_ICONINFORMATION); return 0; } return 1;
 }
 static void browse(void) {
-    BROWSEINFOW bi; memset(&bi, 0, sizeof bi); bi.hwndOwner = g_wnd; bi.lpszTitle = L"Choose the folder to install Files (Winlator/Wine) in"; bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
+    BROWSEINFOW bi; memset(&bi, 0, sizeof bi); bi.hwndOwner = g_wnd; bi.lpszTitle = L"Choose the folder to install Files in"; bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
     PIDLIST_ABSOLUTE pidl = SHBrowseForFolderW(&bi); if (pidl) { WCHAR p[MAX_PATH]; if (SHGetPathFromIDListW(pidl, p)) { WCHAR full[MAX_PATH]; if (!StrStrIW(p, APP_FOLDER)) path_join(full, MAX_PATH, p, APP_FOLDER); else scpy(full, MAX_PATH, p); SetDlgItemTextW(g_wnd, IDE_DIR, full); } CoTaskMemFree(pidl); }
 }
 static void start_uninstall_stage2(void) {   /* the running Uninstall.exe cannot delete itself: a temporary copy does the work */
@@ -249,7 +249,7 @@ static void paint_left(HDC dc, RECT *rc) {
     int lw = S(196), H = rc->bottom; for (int y = 0; y < H; y++) { int t = y * 255 / (H ? H : 1); HBRUSH b = CreateSolidBrush(RGB(30 + t / 12, 70 + t / 5, 160 - t / 6)); RECT r = { 0, y, lw, y + 1 }; FillRect(dc, &r, b); DeleteObject(b); }
     if (g_icon) DrawIconEx(dc, S(46), S(40), g_icon, S(96), S(96), 0, NULL, DI_NORMAL);
     SetBkMode(dc, TRANSPARENT); SetTextColor(dc, RGB(255, 255, 255)); HGDIOBJ o = SelectObject(dc, g_fbig); RECT t1 = { S(10), S(150), lw - S(10), S(180) }; DrawTextW(dc, L"Files", -1, &t1, DT_CENTER | DT_SINGLELINE);
-    SelectObject(dc, g_font); RECT t2 = { S(10), S(182), lw - S(10), S(220) }; DrawTextW(dc, L"(Winlator/Wine)", -1, &t2, DT_CENTER | DT_SINGLELINE);
+    SelectObject(dc, g_font); RECT t2 = { S(10), S(182), lw - S(10), S(220) }; DrawTextW(dc, L"file manager", -1, &t2, DT_CENTER | DT_SINGLELINE);
     SetTextColor(dc, RGB(205, 225, 255)); RECT t3 = { S(10), H - S(120), lw - S(10), H - S(70) }; DrawTextW(dc, g_uninst_mode ? L"Uninstall" : L"Setup\nversion " APP_VERSION, -1, &t3, DT_CENTER); SelectObject(dc, o);
 }
 static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
@@ -263,7 +263,7 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         int id = LOWORD(w); if (id == IDOK) { if (IsWindowEnabled(g_bnext)) id = IDB_NEXT; else return 0; } if (id == IDCANCEL) { if (IsWindowEnabled(g_bcancel)) id = IDB_CANCEL; else return 0; }
         if (HIWORD(w) == BN_CLICKED || id == IDB_NEXT) {
             if (id == IDB_NEXT) do_next(); else if (id == IDB_BACK) do_back(); else if (id == IDB_BROWSE) browse();
-            else if (id == IDB_CANCEL) { if (g_busy) return 0; if (MessageBoxW(h, g_uninst_mode ? L"Cancel the removal of Files (Winlator/Wine)?" : L"Cancel the setup of Files (Winlator/Wine)?", APP_TITLE, MB_YESNO | MB_ICONQUESTION) == IDYES) DestroyWindow(h); }
+            else if (id == IDB_CANCEL) { if (g_busy) return 0; if (MessageBoxW(h, g_uninst_mode ? L"Cancel the removal of Files?" : L"Cancel the setup of Files?", APP_TITLE, MB_YESNO | MB_ICONQUESTION) == IDYES) DestroyWindow(h); }
             else if (id == IDR_AUTO || id == IDR_X86 || id == IDR_X64) { O.arch = id - IDR_AUTO; update_arch_note(); } }
         return 0; }
     case WM_APP_GO: { g_busy = 1; EnableWindow(g_bnext, FALSE); EnableWindow(g_bcancel, FALSE);

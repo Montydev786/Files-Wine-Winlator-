@@ -20,7 +20,7 @@ BEGIN
       VALUE "InternalName", "WinShellFM"
       VALUE "LegalCopyright", "Made and developed by Monty - github.com/monty786-dev/Winlator-Files-Application"
       VALUE "OriginalFilename", "WinShellFM.exe"
-      VALUE "ProductName", "Files (Winlator/Wine)"
+      VALUE "ProductName", "Files"
       VALUE "ProductVersion", "3.1.0.0"
     END
   END
