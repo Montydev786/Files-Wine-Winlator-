@@ -177,11 +177,11 @@ jobs:
             if [ ! -f out/WinShellFM_Setup_x64.exe ]; then echo 'Setup was not built - skipped.'; exit 0; fi
             timeout 90 xvfb-run -a "$WINE" out/WinShellFM_Setup_x64.exe /S '/D=C:\FilesSetupTest' > out/wine_setup.log 2>&1; echo "install exit code: $?"
             DR="$WINEPREFIX/drive_c/FilesSetupTest"
-            for F in WinShellFM.exe Uninstall.exe install.log; do [ -f "$DR/$F" ] && echo "- $F installed" || echo "- **$F MISSING**"; done
+            for F in Files.exe Uninstall.exe install.log; do [ -f "$DR/$F" ] && echo "- $F installed" || echo "- **$F MISSING**"; done
             LNK=$(find "$WINEPREFIX/drive_c" -iname 'Files (Winlator Wine).lnk' 2>/dev/null | head -n 3); echo "- shortcuts: ${LNK:-none found}"
             timeout 90 xvfb-run -a "$WINE" "C:\\FilesSetupTest\\Uninstall.exe" /S >> out/wine_setup.log 2>&1; echo "uninstall exit code: $?"
             sleep 6
-            [ -f "$DR/WinShellFM.exe" ] && echo '- **WinShellFM.exe still present after uninstall**' || echo '- uninstall removed the program'
+            [ -f "$DR/Files.exe" ] && echo '- **Files.exe still present after uninstall**' || echo '- uninstall removed the program'
             echo '```'; tail -n 15 out/wine_setup.log; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
