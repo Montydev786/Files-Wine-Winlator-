@@ -266,6 +266,22 @@ The default-settings backup you mentioned was not attached, so the defaults are 
 - **File dialog**: search box and a favourites star for the current folder.
 - **Desktop shortcut**: choose what it does when opened (show inside Files, open the file, open its folder), custom name and icon.
 
+## Batch 16 - navigation, search, icons, spreadsheet preview
+
+**Honest status: none of this has been run on Windows or Wine.** Every change compiles cleanly against the real Windows headers (clang syntax check, x86 and x64, 0 errors) and nothing beyond that has been verified.
+
+- **Collapse navigation pane**: a small toggle button at the top of the nav pane collapses it down to a thin strip and back; the resize animates when *Settings > Performance > Smooth animations* is on (off disables all animation and is instant).
+- **Backup preview icon bug fixed**: game and Winlator-container backup previews could show a stale icon left over from a previously opened backup (the icon cache didn't notice the preview file on disk had changed); it now checks the file's size/date before reusing a cached icon.
+- **Folder/file strip "zebra crossing" bug fixed**: the colour strip on folders/files could appear on some rows and not others depending on a transparency effect that silently failed; it now always paints the same solid way on every row.
+- **Visited folders & history**: a folder you've already visited this session is shown dimmed in the list; hovering the Back/Forward arrows for over half a second pops up a menu of recently visited folders to jump straight to.
+- **Search**: matching text is highlighted in the file list; a new pin button next to the search box keeps your search text active when you change folders instead of clearing it; large result sets no longer slow down while searching (the list was re-sorting itself too often as results came in).
+- **Select all / Select none**: the Select All command now toggles to Select None if everything is already selected.
+- **10 alternative folder icon styles**: *Settings > Icons > Folder icon style* cycles through outline, classic, minimal, hexagon, ribbon and other folder looks instead of only the one built-in style.
+- **Spreadsheet preview headers**: column letters and row numbers now stay fixed while scrolling the sheet, like Excel/Office "freeze panes" (a close approximation - the thin divider line between the headers and the body still scrolls with the content).
+- **Backup note photo**: clicking the photo in a game/Winlator backup note now opens it full-screen; clicking again closes it.
+
+Still waiting to be done from your last two messages: command-strip reorganisation by category (buttons usable from multiple tabs, a curated Home tab, finding and fixing command-strip buttons that don't work), Copy/Cut/Paste/Delete buttons added to the toolbar with the toolbar auto-adjusting and the three-line menu button removed, dragging a file tab to split it into a new file list pane (File Pilot style), a different icon for every drive and for each special folder (Documents/Music/Videos etc.), a storage-usage pie chart in Properties, video preview theater mode/aspect ratio/audio-track selection, and File Pilot-style resizable name/size columns in the file list.
+
 ## Optional helpers
 - RAR, 7z, bz2, xz etc.: place `7z.exe` (7-Zip) next to the app or install it. Creating RAR needs `rar.exe`.
 - ZIP, TAR, TAR.GZ, GZ, ISO extract and ZIP/TAR/TGZ compress are built in.
