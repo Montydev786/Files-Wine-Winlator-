@@ -280,7 +280,18 @@ The default-settings backup you mentioned was not attached, so the defaults are 
 - **Spreadsheet preview headers**: column letters and row numbers now stay fixed while scrolling the sheet, like Excel/Office "freeze panes" (a close approximation - the thin divider line between the headers and the body still scrolls with the content).
 - **Backup note photo**: clicking the photo in a game/Winlator backup note now opens it full-screen; clicking again closes it.
 
-Still waiting to be done from your last two messages: command-strip reorganisation by category (buttons usable from multiple tabs, a curated Home tab, finding and fixing command-strip buttons that don't work), Copy/Cut/Paste/Delete buttons added to the toolbar with the toolbar auto-adjusting and the three-line menu button removed, dragging a file tab to split it into a new file list pane (File Pilot style), a different icon for every drive and for each special folder (Documents/Music/Videos etc.), a storage-usage pie chart in Properties, video preview theater mode/aspect ratio/audio-track selection, and File Pilot-style resizable name/size columns in the file list.
+## Batch 17 - fixes after your "not working" feedback
+
+**Honest status: none of this has been run on Windows or Wine either** - clang syntax check only, 0 errors x86/x64.
+
+- **Winlator .wcb backups weren't found in C:\Games\Backups**: the Winlator Backup tab only ever listed backups it remembered making itself. It now also scans the backup folder(s) on disk for any `.wcb` it doesn't already know about (the same rule the Games tab already used for `.gs` files), so a backup copied in, made by an older version, or already sitting there now shows up and can be opened/restored.
+- **Backup note, full-screen too**: both the game-save and Winlator restore windows now show the note as a clickable line - click it (same as the photo) to read it full-screen, click again or Esc to go back.
+- **Excel freeze-panes, corrected**: the first attempt classified the grid's own divider lines by their starting corner, which could misclassify a full-height or full-width line and make it drift as you scrolled. It's now classified by which edge the line actually sits on, so the column letters, row numbers and their borders all stay fixed correctly while only the data scrolls.
+- **Home tab**: now also carries Pin to top, Favourite and Desktop shortcut (a button can be on more than one tab without being removed from where it already was).
+- **Pin-to-top / bookmark buttons**: Pin to top and Favourite already existed as command-strip/toolbar buttons addable via right-click > customise on any tab or free toolbar slot; they are now also on the Home tab by default so they don't have to be found that way first.
+- **Properties storage pie chart**: for a folder, Properties now lists its biggest files/subfolders by size as a small pie chart with a legend (name, size, percentage); the rest are grouped into "Other items".
+
+Still waiting to be done: command-strip reorganisation by category and auditing which command-strip buttons don't work, Copy/Cut/Paste/Delete buttons added to the toolbar with the toolbar auto-adjusting and the three-line menu button removed, dragging a file tab to split it into a new file list pane (File Pilot style), a different icon for every drive and for each special folder (Documents/Music/Videos etc.), video preview theater mode/aspect ratio/audio-track selection, and File Pilot-style resizable name/size columns in the file list.
 
 ## Optional helpers
 - RAR, 7z, bz2, xz etc.: place `7z.exe` (7-Zip) next to the app or install it. Creating RAR needs `rar.exe`.
