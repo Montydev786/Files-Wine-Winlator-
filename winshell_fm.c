@@ -6101,7 +6101,7 @@ static int xw_run(XWin *x) {
 /* ---- shared globals and the command enum (included before the preview engine) ---- */
 static int g_mx = -1, g_my = -1, g_fmx = -1, g_fmy = -1;
 enum {
-    CMD_NEWTAB = 100, CMD_NEWFOLDER, CMD_NEWFILE, CMD_CMD, CMD_EXIT, CMD_CUT, CMD_COPY, CMD_PASTE, CMD_SELALL, CMD_INVERT, CMD_RENAME, CMD_DELETE,
+    CMD_NEWTAB = 100, CMD_NEWFOLDER, CMD_NEWFILE, CMD_CMD, CMD_EXIT, CMD_CUT, CMD_COPY, CMD_PASTE, CMD_SELALL, CMD_INVERT, CMD_RENAME, CMD_BATCH_RENAME, CMD_DELETE,
     CMD_COPYPATH, CMD_PROPS, CMD_OPEN, CMD_OPENWITH, CMD_REFRESH, CMD_VDET, CMD_VICON, CMD_VTILE, CMD_PREVIEW, CMD_HIDDEN, CMD_THUMBS,
     CMD_SORT_NAME, CMD_SORT_DATE, CMD_SORT_TYPE, CMD_SORT_SIZE, CMD_ASC, CMD_DIRS_FIRST, CMD_DIRS_LAST, CMD_DIRS_MIXED,
     CMD_ICON_PLUS, CMD_ICON_MINUS, CMD_ZOOM_IN, CMD_ZOOM_OUT, CMD_LIST_ZOOM_IN, CMD_LIST_ZOOM_OUT, CMD_BACK, CMD_FWD, CMD_UP, CMD_HOME, CMD_PC, CMD_FAV, CMD_RECENT,
@@ -8731,23 +8731,7 @@ static int icon_override(HDC dc, const WCHAR *key, int x, int y, int s, COLORREF
     if (C.btn_icons.n) { const WCHAR *uf = btn_icon_key(key); if (uf) return ht ? draw_icon_tint(dc, uf, x, y, s, t) : draw_icon_file(dc, uf, x, y, s); }
     return 0;
 }
-static COLORREF nav_glyph_tint(int kind) {   /* signature colour per icon kind, so sidebar icons read as gradient "app" icons rather than flat mono glyphs */
-    switch (kind) {
-    case 1: return RGB(66, 133, 244); case 2: return RGB(255, 152, 0); case 3: return RGB(255, 193, 7);
-    case 4: return RGB(96, 125, 139); case 5: return RGB(76, 175, 80); case 6: return RGB(229, 57, 53);
-    case 7: return RGB(126, 87, 194); case 8: return RGB(92, 107, 192); case 9: return RGB(0, 150, 136);
-    case 10: return RGB(0, 172, 193); case 11: return RGB(0, 137, 123); case 12: return RGB(255, 160, 0);
-    case 13: return RGB(30, 136, 229); case 14: return RGB(216, 27, 96); case 15: return RGB(244, 81, 30);
-    case 16: return RGB(211, 47, 47); case 17: return RGB(67, 160, 71); case 18: return RGB(69, 90, 100);
-    default: return 0;
-    }
-}
-static void nav_glyph(HDC dc, int kind, int x, int y, int s, COLORREF c) {
-    WCHAR k[8]; wfmt(k, 8, L"nv%d", kind); if (icon_override(dc, k, x, y, s, &c)) return;
-    COLORREF base = nav_glyph_tint(kind);
-    if (base) { RECT plate = { x, y, x + s, y + s }; int rad = s / 4 + 1; grad_round(dc, &plate, shadec(base, 1.28), shadec(base, 0.72), rad); paint_glyph(dc, kind, x, y, s, contrast(base)); }
-    else paint_glyph(dc, kind, x, y, s, c);
-}
+static void nav_glyph(HDC dc, int kind, int x, int y, int s, COLORREF c) { WCHAR k[8]; wfmt(k, 8, L"nv%d", kind); if (icon_override(dc, k, x, y, s, &c)) return; paint_glyph(dc, kind, x, y, s, c); }
 static void nav_folder_glyph(HDC dc, int x, int y, int s, COLORREF c) { if (icon_override(dc, L"nvf", x, y, s, &c)) return; paint_folder(dc, x, y, s, c); }
 static const WCHAR *btn_icon_file(int id) { WCHAR k[16]; wfmt(k, 16, L"%d", id); return btn_icon_key(k); }
 static const WCHAR *icon_map_find(const WCHAR *key) { int l = lstrlenW(key); for (int i = 0; i < C.icon_map.n; i++) { const WCHAR *s = C.icon_map.v[i]; const WCHAR *bar = wcsrchr(s, '|'); if (!bar) continue; if ((int)(bar - s) == l && !_wcsnicmp(s, key, l)) return bar + 1; } return NULL; }
@@ -8882,7 +8866,7 @@ static int cmd_checked(int id) {
 static const WCHAR *rib_name(int i) { return i == 6 && C.apps_title[0] ? C.apps_title : RIB_TABS[i]; }
 static int rb_items_def(int tab, RBI *o) {
     static const RBI file[] = { { CMD_NEWTAB, L"New tab" }, { CMD_NEWFOLDER, L"New folder" }, { CMD_NEWFILE, L"New file" }, { CMD_CMD, L"Open CMD" }, { CMD_NEWWIN, L"Duplicate tab" }, { CMD_SETTINGS, L"Settings" }, { CMD_ABOUT, L"About" }, { CMD_EXIT, L"Exit" } };
-    static const RBI home[] = { { CMD_CUT, L"Cut" }, { CMD_COPY, L"Copy" }, { CMD_PASTE, L"Paste" }, { CMD_DELETE, L"Delete" }, { CMD_RENAME, L"Rename" }, { CMD_OPEN, L"Open" }, { CMD_OPENWITH, L"Open with" }, { CMD_SELALL, L"Select all / none" }, { CMD_SELNONE, L"Select none" }, { CMD_INVERT, L"Invert" }, { CMD_PROPS, L"Properties" },
+    static const RBI home[] = { { CMD_CUT, L"Cut" }, { CMD_COPY, L"Copy" }, { CMD_PASTE, L"Paste" }, { CMD_DELETE, L"Delete" }, { CMD_RENAME, L"Rename" }, { CMD_BATCH_RENAME, L"Batch rename" }, { CMD_OPEN, L"Open" }, { CMD_OPENWITH, L"Open with" }, { CMD_SELALL, L"Select all / none" }, { CMD_SELNONE, L"Select none" }, { CMD_INVERT, L"Invert" }, { CMD_PROPS, L"Properties" },
         { CMD_PIN, L"Pin to top" }, { CMD_FAVTOGGLE, L"Favourite" }, { CMD_SHORTCUT, L"Desktop shortcut" } };   /* a button useful enough for several tabs can simply be listed again here - the Home tab is meant to collect the everyday ones */
     static const RBI share[] = { { CMD_COMPRESS_ZIP, L"Zip" }, { CMD_COMPRESS_7Z, L"7z" }, { CMD_COMPRESS_TGZ, L"tar.gz" }, { CMD_COMPRESS_RAR, L"RAR" }, { CMD_EXTRACT_MENU, L"Extract" }, { CMD_BROWSE_ARC, L"Browse archive" }, { CMD_SHORTCUT, L"Desktop shortcut" }, { CMD_SHORTCUT_HERE, L"Shortcut here" }, { CMD_COPYPATH, L"Copy path" }, { CMD_APP_7ZIP, L"7-Zip" }, { CMD_APP_WINRAR, L"WinRAR" } };
     static const RBI view[] = { { CMD_VDET, L"Details" }, { CMD_VICON, L"Icons" }, { CMD_VTILE, L"Tiles" }, { CMD_PREVIEW, L"Preview" }, { CMD_TREE, L"Tree" }, { CMD_LIST_ZOOM_IN, L"List zoom in" }, { CMD_LIST_ZOOM_OUT, L"List zoom out" }, { CMD_CHECKS, L"Checkboxes" }, { CMD_HIDDEN, L"Hidden" }, { CMD_THUMBS, L"Thumbnails" }, { CMD_SORT_NAME + 0x4000, L"Sort by" }, { CMD_ZOOM_IN, L"Zoom +" }, { CMD_ZOOM_OUT, L"Zoom -" }, { CMD_VIEW_LOCK, L"Lock view" }, { CMD_PANE_CUR, L"Side pane" }, { CMD_PANE_LAYOUT, L"Pane layout" } };
@@ -8892,7 +8876,7 @@ static int rb_items_def(int tab, RBI *o) {
     static const RBI games[] = { { CMD_GAMES, L"Games" }, { CMD_GAME_ADD, L"Add game" }, { CMD_GAME_BACKUP, L"Backup New Save" }, { CMD_GAME_BACKUP_ALL, L"Backup all" }, { CMD_GAME_OPENGS, L"Open .gs" }, { CMD_GAME_RESTORE, L"Browse .gs" }, { CMD_GAME_ICON, L"Game icon" }, { CMD_GAME_ADDPATH, L"Save paths" }, { CMD_GAME_REMOVE, L"Remove" }, { CMD_GS_ASSOC, L".gs assoc." }, { CMD_SCAN_BACKUPS, L"Scan backups" } };
     static const RBI wlb[] = { { CMD_WLB, L"Winlator Backup" }, { CMD_WLB_BACKUP, L"Backup containers" }, { CMD_WLB_OPEN, L"Open backup" }, { CMD_WLB_BROWSE, L"Browse .wcb" }, { CMD_WLB_ICON, L"Backup icon" }, { CMD_WLB_REMOVE, L"Remove" }, { CMD_GS_ASSOC, L"File assoc." }, { CMD_SCAN_BACKUPS, L"Scan backups" } };
     static const RBI icn[] = { { CMD_ICO_ITEM, L"Custom icon" }, { CMD_CLEARICON, L"Remove item icon" }, { CMD_ICO_EXTWIN, L"File type icon" }, { CMD_ICO_EXTREMOVE, L"Remove type icon" }, { CMD_SETICON_DIR, L"All folder icons" }, { CMD_ICO_FOLDERRESET, L"Remove folder icon" }, { CMD_FOLDERCOLOR, L"Folder colour" }, { CMD_ICO_LIB, L"Windows icons" }, { CMD_DESK_SHORTCUT, L"Desktop shortcut" } };
-    const RBI *s; int n; switch (tab) { case 9: s = icn; n = 9; break; case 6: s = comp; n = 8; break; case 7: s = games; n = 11; break; case 8: s = wlb; n = 8; break; case 0: s = file; n = 8; break; case 1: s = home; n = 14; break; case 2: s = share; n = 11; break; case 3: s = view; n = 14; break; case 4: s = style; n = 8; break; default: s = tools; n = 7; }
+    const RBI *s; int n; switch (tab) { case 9: s = icn; n = 9; break; case 6: s = comp; n = 8; break; case 7: s = games; n = 11; break; case 8: s = wlb; n = 8; break; case 0: s = file; n = 8; break; case 1: s = home; n = 15; break; case 2: s = share; n = 11; break; case 3: s = view; n = 14; break; case 4: s = style; n = 8; break; default: s = tools; n = 7; }
     for (int i = 0; i < n; i++) o[i] = s[i]; return n;
 }
 #define RB_MAX 48
@@ -9067,7 +9051,7 @@ static void rb_glyph(HDC dc, int id, const RECT *r, COLORREF c) {
         if (id == CMD_GAME_ADD || id == CMD_GAME_ADDPATH) { linec(dc, cx + s - 1, cy - s - 1, cx + s + 5, cy - s - 1, c, 2); linec(dc, cx + s + 2, cy - s - 4, cx + s + 2, cy - s + 2, c, 2); } return;
     case CMD_OPEN: case CMD_OPENWITH: q = (RECT){ cx - s, cy - s + 3, cx + s - 2, cy + s }; framer(dc, &q, c); linec(dc, cx, cy, cx + s, cy - s, c, 2); return;
     }
-    WCHAR l[3] = { 0, 0, 0 }; RBI tmp[16]; (void)tmp; l[0] = id == CMD_SELALL ? 'A' : id == CMD_SELNONE ? 'N' : id == CMD_INVERT ? 'I' : id == CMD_RENAME ? 'R' : id == CMD_PROPS ? 'i' : id == CMD_ADMIN ? '!' : id == CMD_EXIT ? 'x' : id == CMD_ABOUT ? '?' : id == CMD_TREE ? 'T' :
+    WCHAR l[3] = { 0, 0, 0 }; RBI tmp[16]; (void)tmp; l[0] = id == CMD_SELALL ? 'A' : id == CMD_SELNONE ? 'N' : id == CMD_INVERT ? 'I' : id == CMD_RENAME ? 'R' : id == CMD_BATCH_RENAME ? '#' : id == CMD_PROPS ? 'i' : id == CMD_ADMIN ? '!' : id == CMD_EXIT ? 'x' : id == CMD_ABOUT ? '?' : id == CMD_TREE ? 'T' :
         id == CMD_HIDDEN ? 'H' : id == CMD_THUMBS ? 'P' : id == CMD_CHECKS ? 'V' : id == CMD_DARK ? 'D' : id == CMD_ACCENT0 ? 'C' : id == CMD_SHORTCUT || id == CMD_SHORTCUT_HERE ? 'S' : id == CMD_ZOOM_IN || id == CMD_FONT_PLUS ? '+' : id == CMD_ZOOM_OUT || id == CMD_FONT_MINUS ? '-' : id == CMD_SETICON || id == CMD_ICO_ITEM || id == CMD_ICO_EXTWIN || id == CMD_SETICON_DIR ? 'I' : id == CMD_CLEARICON || id == CMD_ICO_EXTREMOVE || id == CMD_ICO_FOLDERRESET ? 'x' : id == CMD_DESK_SHORTCUT ? 'S' : id == CMD_ICO_LIB ? 'I' : id == CMD_VIEW_LOCK ? 'L' : id == CMD_APP_7ZIP ? '7' : id == CMD_APP_WINRAR ? 'R' : id == CMD_NEWWIN ? 'W' :
         id == CMD_BACKUP ? 'B' : id == CMD_RESTORE_CFG ? 'R' : id == CMD_AUTO_RUN ? 'A' : id == CMD_SORT_NAME ? 'S' : '*';
     SelectObject(dc, S.font_big); RECT t = *r; textr(dc, l, &t, TC, c); SelectObject(dc, S.font);
@@ -9087,6 +9071,7 @@ static void draw_ribbon(HDC dc) {
         else if (id == CMD_VIEW_LOCK) en = real;
         else if (id == CMD_APP_7ZIP || id == CMD_APP_WINRAR) { app_probe(); en = id == CMD_APP_7ZIP ? g_app7 : g_appr; }
         else if (id == CMD_RENAME || id == CMD_PROPS || id == CMD_COPYPATH || id == CMD_OPENWITH || id == CMD_EXTRACT_MENU || id == CMD_ADMIN || id == CMD_FOLDERCOLOR || id == CMD_SETICON) en = ns == 1 || (id == CMD_COPYPATH && ns >= 1);
+        else if (id == CMD_BATCH_RENAME) en = ns > 0;
         int on = cmd_checked(id) && !(it[i].id & 0x4000), hot = in_rect(&b, g_mx, g_my) && en; if (on) rrect(dc, &b, p->sel, p->accent, st->round > 8 ? 6 : st->round, 1); else if (hot) rrect(dc, &b, p->hover, p->hover, st->round > 8 ? 6 : st->round, 0);
         RECT gr = { b.left, b.top, b.right, b.top + (b.bottom - b.top) * 6 / 10 }; COLORREF fg = en ? (on ? p->sel_text : p->text) : mixc(p->text, p->bg, 0.6); rb_glyph(dc, it[i].id, &gr, fg); if (en && (id == CMD_APP_7ZIP || id == CMD_APP_WINRAR)) { RECT dd = { b.right - px(11), b.top + px(3), b.right - px(4), b.top + px(10) }; rrect(dc, &dd, RGB(46, 160, 67), RGB(46, 160, 67), px(4), 0); }
         RECT lr = { b.left + 1, gr.bottom - 2, b.right - 1, b.bottom }; textr(dc, it[i].label, &lr, TC, fg); g_rb[g_nrb] = b; g_rb_id[g_nrb] = en ? it[i].id : 0; g_nrb++; x += w + px(2);
@@ -11171,11 +11156,10 @@ static void read_wlbs(Tab *t) {
         if (ok) { i->mt = d.ftLastWriteTime; i->size = ((u64)d.nFileSizeHigh << 32) | d.nFileSizeLow; }
         wfmt(i->type, 64, L"Winlator backup%ls%ls%ls", g.ver ? L" - " : L"", g.ver ? g.ver : L"", ok ? L"" : L" (file missing)"); wlbe_free(&g);
     }
-    /* any other .wcb sitting in the backup folder(s) that isn't in the list yet is listed too (same rule as .gs game saves),
-       so a .wcb copied in, made by an older version, or made on another device is still found and can be opened/restored */
-    { static WCHAR dirs[14][MAX_PATH]; int nd = 0; gs_folder(dirs[nd++]);
-      if (C.wlb_dir[0] && dir_exists(C.wlb_dir)) { int dup = 0; for (int q = 0; q < nd; q++) if (!lstrcmpiW(dirs[q], C.wlb_dir)) dup = 1; if (!dup && nd < 14) scpy(dirs[nd++], MAX_PATH, C.wlb_dir); }
-      for (int k = 0; k < C.wlbs.n && nd < 14; k++) { WlbE g; wlbe_parse(C.wlbs.v[k], &g); if (g.file && g.file[0]) { WCHAR p[MAX_PATH]; parent_of(g.file, p); int dup = 0; for (int q = 0; q < nd; q++) if (!lstrcmpiW(dirs[q], p)) dup = 1; if (!dup && dir_exists(p)) scpy(dirs[nd++], MAX_PATH, p); } wlbe_free(&g); }
+    /* any other .wcb sitting in the backup folder that isn't in the list yet is listed too (same rule as .gs game saves),
+       so a .wcb copied in, made by an older version, or made on another device is still found and can be opened/restored.
+       Winlator backups are only ever saved to, and scanned from, D:\Games\Backups - no other folder is looked at. */
+    { static WCHAR dirs[1][MAX_PATH]; int nd = 0; gs_folder(dirs[nd++]);
       int extra = 0; for (int q = 0; q < nd && extra < 400; q++) { WCHAR pat[MAX_PATH]; path_join(pat, MAX_PATH, dirs[q], L"*.wcb"); WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(pat, &fd); if (h == INVALID_HANDLE_VALUE) continue;
         do { if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue; WCHAR full[MAX_PATH]; path_join(full, MAX_PATH, dirs[q], fd.cFileName); int cur = 0, same = 0;
             for (int k = 0; k < C.wlbs.n && !cur; k++) { WlbE g; wlbe_parse(C.wlbs.v[k], &g); if (g.file && !lstrcmpiW(g.file, full)) cur = 1; wlbe_free(&g); }
@@ -11418,6 +11402,7 @@ static void scan_dir(const WCHAR *dir, int depth, ScanRec **head, int *budget, D
     do { if (--(*budget) <= 0) break; if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue; WCHAR c[MAX_PATH]; if (lstrlenW(dir) + lstrlenW(fd.cFileName) + 2 >= MAX_PATH) continue;
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { if ((fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) || scan_skip_dir(fd.cFileName)) continue; path_join(c, MAX_PATH, dir, fd.cFileName); scan_dir(c, depth - 1, head, budget, tend); }
         else { const WCHAR *e = PathFindExtensionW(fd.cFileName); int kind = !lstrcmpiW(e, L".gs") ? 1 : !lstrcmpiW(e, L".wcb") ? 2 : 0; if (!kind || (!fd.nFileSizeHigh && fd.nFileSizeLow < 200)) continue;
+            if (kind == 2) { WCHAR gb[MAX_PATH]; gs_folder(gb); if (lstrcmpiW(dir, gb)) continue; }   /* Winlator .wcb backups are saved to, and scanned for, D:\Games\Backups only */
             path_join(c, MAX_PATH, dir, fd.cFileName); ScanRec *r = scan_probe(c, kind); if (r) { r->next = *head; *head = r; } }
     } while (FindNextFileW(h, &fd)); FindClose(h);
 }
@@ -12203,6 +12188,88 @@ static void sugg_refresh(void) {
 static void sugg_move(int dir) { if (!sugg_visible()) return; g_sg_sel += dir; if (g_sg_sel < 0) g_sg_sel = g_sg_n - 1; if (g_sg_sel >= g_sg_n) g_sg_sel = 0; if (g_sg_win) InvalidateRect(g_sg_win, NULL, FALSE); }
 
 /* ========================================================================== */
+/* BATCH RENAME: rename every selected file/folder at once using combined       */
+/* rules (find & replace, prefix/suffix, numbering, case, remove characters,     */
+/* extension case) with a live old -> new preview before anything is renamed.    */
+/* ========================================================================== */
+typedef struct { WCHAR path[MAX_PATH], old[256], nw[256]; int dir; } BRItem;
+static BRItem g_brn[500]; static int g_nbrn;
+static struct {
+    WCHAR find[96], repl[96], prefix[64], suffix[64];
+    int casem;                                   /* 0 keep, 1 UPPER, 2 lower, 3 Title Case, 4 Sentence case */
+    int num_on, num_start, num_digits, num_pos;  /* num_pos: 0 after the name, 1 before the name */
+    int rm_first, rm_last;
+    int ext_mode;                                 /* 0 keep, 1 lower, 2 upper */
+} g_brn_o;
+static void brn_replace(WCHAR *out, int cap, const WCHAR *in, const WCHAR *find, const WCHAR *repl) {
+    int fl = lstrlenW(find); if (!fl) { scpy(out, cap, in); return; } int oi = 0; const WCHAR *p = in;
+    while (*p && oi < cap - 1) { if (!_wcsnicmp(p, find, fl)) { for (const WCHAR *q = repl; *q && oi < cap - 1; q++) out[oi++] = *q; p += fl; } else out[oi++] = *p++; }
+    out[oi] = 0;
+}
+static void brn_case(WCHAR *s, int mode) {
+    if (mode == 0 || !s[0]) return; if (mode == 1) { CharUpperW(s); return; } if (mode == 2) { CharLowerW(s); return; }
+    CharLowerW(s);   /* Title Case / Sentence case both start from an all-lowercase base */
+    int start_word = 1; for (WCHAR *c = s; *c; c++) { int boundary = (*c == ' ' || *c == '_' || *c == '-' || *c == '.');
+        if ((mode == 3 && start_word) || (mode == 4 && c == s)) { WCHAR up[2] = { *c, 0 }; CharUpperW(up); *c = up[0]; }
+        start_word = mode == 3 ? boundary : 0; }
+}
+static void brn_compute(const WCHAR *base_in, int is_dir, int idx, WCHAR *out, int cap) {
+    WCHAR base[256], ext[64]; scpy(base, 256, base_in); ext[0] = 0;
+    if (!is_dir) { WCHAR *dot = wcsrchr(base, '.'); if (dot && dot != base) { scpy(ext, 64, dot); *dot = 0; } }
+    int l = lstrlenW(base); int rf = g_brn_o.rm_first; if (rf > l) rf = l; if (rf > 0) memmove(base, base + rf, (size_t)(l - rf + 1) * sizeof(WCHAR));
+    l = lstrlenW(base); int rl = g_brn_o.rm_last; if (rl > l) rl = l; if (rl > 0) base[l - rl] = 0;
+    if (g_brn_o.find[0]) { WCHAR tmp[300]; brn_replace(tmp, 300, base, g_brn_o.find, g_brn_o.repl); scpy(base, 256, tmp); }
+    brn_case(base, g_brn_o.casem);
+    { WCHAR withps[380]; wfmt(withps, 380, L"%ls%ls%ls", g_brn_o.prefix, base, g_brn_o.suffix); scpy(base, 256, withps); }
+    if (g_brn_o.num_on) { WCHAR num[20]; wfmt(num, 20, L"%0*d", g_brn_o.num_digits < 1 ? 1 : g_brn_o.num_digits, g_brn_o.num_start + idx); WCHAR withn[400];
+        if (g_brn_o.num_pos == 1) wfmt(withn, 400, L"%ls%ls%ls", num, base[0] ? L" " : L"", base); else wfmt(withn, 400, L"%ls%ls%ls", base, base[0] ? L" " : L"", num);
+        scpy(base, 256, withn); }
+    if (ext[0]) { if (g_brn_o.ext_mode == 1) CharLowerW(ext); else if (g_brn_o.ext_mode == 2) CharUpperW(ext); }
+    if (!base[0]) scpy(base, 256, L"renamed");
+    wfmt(out, cap, L"%ls%ls", base, ext);
+}
+static void brn_build(Dlg *d) {
+    for (int i = 0; i < g_nbrn; i++) brn_compute(g_brn[i].old, g_brn[i].dir, i, g_brn[i].nw, 256);
+    dlg_head(d, L"Rules (applied to every selected name, in this order)");
+    dlg_spin(d, 1, L"Remove this many characters from the start", &g_brn_o.rm_first, 0, 80, 1, NULL);
+    dlg_spin(d, 2, L"Remove this many characters from the end", &g_brn_o.rm_last, 0, 80, 1, NULL);
+    dlg_text(d, 3, L"Find (case-insensitive, leave empty to skip)", g_brn_o.find, 96);
+    dlg_text(d, 4, L"Replace with", g_brn_o.repl, 96);
+    { static const WCHAR *casel[] = { L"Keep as is", L"UPPERCASE", L"lowercase", L"Title Case", L"Sentence case" }; dlg_choice(d, 5, L"Change case", &g_brn_o.casem, casel, 5); }
+    dlg_text(d, 6, L"Add prefix", g_brn_o.prefix, 48);
+    dlg_text(d, 7, L"Add suffix", g_brn_o.suffix, 48);
+    dlg_check(d, 8, L"Add a number to each name", &g_brn_o.num_on);
+    if (g_brn_o.num_on) { dlg_spin(d, 9, L"Start numbering at", &g_brn_o.num_start, 0, 99999, 1, NULL); dlg_spin(d, 10, L"Number of digits (zero-padded)", &g_brn_o.num_digits, 1, 8, 1, NULL);
+        static const WCHAR *posl[] = { L"After the name", L"Before the name" }; dlg_choice(d, 11, L"Number position", &g_brn_o.num_pos, posl, 2); }
+    { static const WCHAR *extl[] = { L"Keep as is", L"lowercase", L"UPPERCASE" }; dlg_choice(d, 12, L"File extension", &g_brn_o.ext_mode, extl, 3); }
+    dlg_btn(d, 13, L"Reset all rules");
+    WCHAR h[64]; wfmt(h, 64, L"Preview  (%d item%ls)", g_nbrn, g_nbrn == 1 ? L"" : L"s"); dlg_head(d, h);
+    for (int i = 0; i < g_nbrn && i < 500; i++) { WCHAR lab[320]; wfmt(lab, 320, L"%ls  \x2192  %ls", g_brn[i].old, g_brn[i].nw); dlg_note(d, lab); }
+}
+static int brn_act(Dlg *d, Row *r, int id) { (void)d; (void)r; if (id == 13) memset(&g_brn_o, 0, sizeof g_brn_o); return 0; }
+static void brn_apply(void) {
+    if (C.confirm_ops && fm_msgbox(L"Rename the selected items using these rules? This cannot be undone.", L"Batch rename", MB_YESNO | MB_ICONQUESTION) != IDYES) return;
+    int ok = 0, fail = 0, skip = 0;
+    for (int i = 0; i < g_nbrn; i++) {
+        BRItem *b = &g_brn[i]; if (!b->nw[0] || wcspbrk(b->nw, L"\\/:*?\"<>|") || !wcscmp(b->nw, b->old)) { skip++; continue; }
+        WCHAR par[MAX_PATH], np[MAX_PATH]; parent_of(b->path, par); path_join(np, MAX_PATH, par, b->nw);
+        if (path_exists(np) && !wieq(np, b->path)) { WCHAR stem[256], ext[64]; scpy(stem, 256, b->nw); ext[0] = 0;
+            if (!b->dir) { WCHAR *dot = wcsrchr(stem, '.'); if (dot && dot != stem) { scpy(ext, 64, dot); *dot = 0; } } unique_new(par, stem, ext, np, MAX_PATH); }
+        if (MoveFileW(b->path, np)) ok++; else fail++;
+    }
+    reload(0); WCHAR msg[240]; wfmt(msg, 240, L"Renamed %d item%ls%ls%ls", ok, ok == 1 ? L"" : L"s", fail ? L" - some failed" : L"", skip && !fail ? L" (some left unchanged)" : L""); toast(msg);
+}
+static void brn_open(void) {
+    Tab *t = curtab(); g_nbrn = 0;
+    for (int i = 0; i < t->n && g_nbrn < 500; i++) if (t->it[i].sel && t->it[i].kind != 1) { BRItem *b = &g_brn[g_nbrn++]; scpy(b->path, MAX_PATH, t->it[i].path); scpy(b->old, 256, t->it[i].name); b->dir = t->it[i].dir; }
+    if (!g_nbrn) { Item *f = focus_item(t); if (f && f->kind != 1) { BRItem *b = &g_brn[g_nbrn++]; scpy(b->path, MAX_PATH, f->path); scpy(b->old, 256, f->name); b->dir = f->dir; } }
+    if (!g_nbrn) { toast(L"Select files or folders to batch rename"); return; }
+    memset(&g_brn_o, 0, sizeof g_brn_o); g_brn_o.num_digits = 2; g_brn_o.num_start = 1;
+    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"Batch rename"); d.w = px(760); d.h = px(760); d.build = brn_build; d.act = brn_act; dlg_foot(&d, 90, L"Rename", 1); dlg_foot(&d, 91, L"Cancel", 0);
+    if (dlg_run(&d) != 90) return; brn_apply();
+}
+
+/* ========================================================================== */
 /* MENUS (themed popups) + COMMAND DISPATCH                                    */
 /* ========================================================================== */
 #define mi(m, id, s, c, e) pm_add(m, id, s, c, e)
@@ -12227,7 +12294,7 @@ static PMenu *build_menu(int w) {
     else if (w == 8) { mi(m, CMD_WLB, L"Open Winlator Backup", 0, 1); mi(m, CMD_SCAN_BACKUPS, L"Scan for existing .wcb backups", 0, 1); pm_sep(m); mi(m, CMD_WLB_BACKUP, L"Backup containers...", 0, 1); mi(m, CMD_WLB_OPEN, L"Open / restore selected backup", 0, 1); mi(m, CMD_WLB_BROWSE, L"Browse for a .wcb file...", 0, 1); pm_sep(m); mi(m, CMD_WLB_ICON, L"Change backup icon...", 0, 1); mi(m, CMD_WLB_REMOVE, L"Remove from list", 0, C.wlbs.n > 0); pm_sep(m); mi(m, CMD_GS_ASSOC, L"Open .gs / .wcb files with Files", 0, 1); }
     else if (w == 7) { mi(m, CMD_GAMES, L"Open Games", 0, 1); mi(m, CMD_SCAN_BACKUPS, L"Scan for existing .gs backups", 0, 1); pm_sep(m); mi(m, CMD_GAME_ADD, L"Add game...", 0, 1); mi(m, CMD_GAME_OPENGS, L"Open .gs (Backup / Restore)", 0, 1); mi(m, CMD_GAME_RESTORE, L"Open a .gs file...", 0, 1); pm_sep(m); mi(m, CMD_GAME_BACKUP, L"Backup New Save...", 0, 1); mi(m, CMD_GAME_BACKUP_ALL, L"Backup all games", 0, C.games.n > 0); pm_sep(m); mi(m, CMD_GAME_ICON, L"Change game icon...", 0, 1); mi(m, CMD_GAME_ADDPATH, L"Add save folder/files...", 0, 1); mi(m, CMD_GAME_REMOVE, L"Remove from list", 0, 1); pm_sep(m); mi(m, CMD_GS_ASSOC, L"Open .gs files with Files", 0, 1); }
     else if (w == 1) { mi(m, CMD_CUT, L"Cut\tCtrl+X", 0, ns > 0); mi(m, CMD_COPY, L"Copy\tCtrl+C", 0, ns > 0); mi(m, CMD_PASTE, L"Paste\tCtrl+V", 0, S.clip.n > 0 && real); pm_sep(m); mi(m, CMD_SELALL, L"Select all\tCtrl+A", 0, 1); mi(m, CMD_SELNONE, L"Select none", 0, 1); mi(m, CMD_INVERT, L"Invert selection", 0, 1);
-        pm_sep(m); mi(m, CMD_RENAME, L"Rename\tF2", 0, ns == 1); mi(m, CMD_DELETE, C.recycle ? L"Delete (to Recycle Bin)\tDel" : L"Delete\tDel", 0, ns > 0); mi(m, CMD_DELETE_PERM, L"Delete permanently\tShift+Del", 0, ns > 0); mi(m, CMD_COPYPATH, L"Copy path", 0, ns == 1); mi(m, CMD_SHORTCUT, L"Create shortcut on Desktop", 0, ns > 0); mi(m, CMD_SHORTCUT_HERE, L"Create shortcut here", 0, ns > 0 && real); mi(m, CMD_DESK_SHORTCUT, L"Desktop shortcut to anything (with icon)...", 0, 1); }
+        pm_sep(m); mi(m, CMD_RENAME, L"Rename\tF2", 0, ns == 1); mi(m, CMD_BATCH_RENAME, L"Batch rename...", 0, ns > 0); mi(m, CMD_DELETE, C.recycle ? L"Delete (to Recycle Bin)\tDel" : L"Delete\tDel", 0, ns > 0); mi(m, CMD_DELETE_PERM, L"Delete permanently\tShift+Del", 0, ns > 0); mi(m, CMD_COPYPATH, L"Copy path", 0, ns == 1); mi(m, CMD_SHORTCUT, L"Create shortcut on Desktop", 0, ns > 0); mi(m, CMD_SHORTCUT_HERE, L"Create shortcut here", 0, ns > 0 && real); mi(m, CMD_DESK_SHORTCUT, L"Desktop shortcut to anything (with icon)...", 0, 1); }
     else if (w == 2) { int vm = view_mode(); mi(m, CMD_VDET, L"Details", vm == 0, 1); mi(m, CMD_VICON, L"Icons", vm == 1, 1); mi(m, CMD_VTILE, L"Tiles", vm == 2, 1); pm_sep(m); add_sort_menu(pm_sub(m, L"Sort by")); pm_sep(m);
         mi(m, CMD_PREVIEW, L"Preview pane", C.show_preview, 1); mi(m, CMD_TREE, L"Tree view", C.show_tree, 1); mi(m, CMD_CHECKS, L"Selection tick boxes", C.checkboxes, 1); mi(m, CMD_HIDDEN, L"Show hidden files", C.show_hidden, 1); mi(m, CMD_THUMBS, L"Thumbnails", C.thumbnails, 1); mi(m, CMD_COUNTS, L"Counts in status bar", C.show_counts, 1); pm_sep(m); mi(m, CMD_VIEW_LOCK, L"Lock this folder's view (view, sort, icon size)", vl_find(t->path) >= 0, real); mi(m, CMD_VIEW_LOCKUPD, L"Update the locked view to the current one", 0, real && vl_find(t->path) >= 0);
         pm_sep(m); mi(m, CMD_ICON_PLUS, L"Larger icons", 0, 1); mi(m, CMD_ICON_MINUS, L"Smaller icons", 0, 1); mi(m, CMD_LIST_ZOOM_IN, L"Zoom the file list in", 0, 1); mi(m, CMD_LIST_ZOOM_OUT, L"Zoom the file list out", 0, 1); mi(m, CMD_ZOOM_IN, L"Zoom interface in\tCtrl+=", 0, 1); mi(m, CMD_ZOOM_OUT, L"Zoom interface out\tCtrl+-", 0, 1); mi(m, CMD_PREVW, L"Cycle preview width", 0, C.show_preview); mi(m, CMD_RIBBON, L"Command strip", C.ribbon_open, 1); pm_sep(m); mi(m, CMD_REFRESH, L"Refresh\tF5", 0, 1); }
@@ -12255,7 +12322,7 @@ static void item_menu(int x, int y) {
     if (real) {
         if (arc) { add_extract_menu(pm_sub(m, L"Extract"), 1); mi(m, CMD_BROWSE_ARC, L"Open as folder (browse the archive)", 0, 1); }
         add_compress_menu(pm_sub(m, L"Compress to")); pm_sep(m); mi(m, CMD_CUT, L"Cut", 0, 1); mi(m, CMD_COPY, L"Copy", 0, 1); mi(m, CMD_COPYPATH, L"Copy path", 0, ns == 1); pm_sep(m);
-        mi(m, CMD_RENAME, L"Rename", 0, ns == 1); mi(m, CMD_DELETE, C.recycle ? L"Delete (to Recycle Bin)" : L"Delete", 0, 1); if (C.recycle) mi(m, CMD_DELETE_PERM, L"Delete permanently", 0, 1); pm_sep(m); mi(m, CMD_PIN, is_pinned(f) ? L"Unpin from top" : L"Pin to top", 0, 1);
+        mi(m, CMD_RENAME, L"Rename", 0, ns == 1); mi(m, CMD_BATCH_RENAME, L"Batch rename...", 0, ns > 0); mi(m, CMD_DELETE, C.recycle ? L"Delete (to Recycle Bin)" : L"Delete", 0, 1); if (C.recycle) mi(m, CMD_DELETE_PERM, L"Delete permanently", 0, 1); pm_sep(m); mi(m, CMD_PIN, is_pinned(f) ? L"Unpin from top" : L"Pin to top", 0, 1);
         if (f->dir) { mi(m, CMD_QUICKTOGGLE, sl_find(&C.quick, f->path) >= 0 ? L"Unpin from Quick access" : L"Pin to Quick access", 0, 1); mi(m, CMD_FAVTOGGLE, sl_find(&C.favorites, f->path) >= 0 ? L"Remove from Favorites" : L"Add to Favorites", 0, 1); PMenu *c = pm_sub(m, L"Folder colour"); for (int i = 0; i < 12; i++) pm_swatch(c, CMD_COLOR0 + i, FOLDER_PAL_NAMES[i], RGB((FOLDER_PALETTE[i] >> 16) & 255, (FOLDER_PALETTE[i] >> 8) & 255, FOLDER_PALETTE[i] & 255), 0); pm_sep(c); mi(c, CMD_FOLDERCOLOR_CLEAR, L"Default colour", 0, 1); }
         PMenu *ic = pm_sub(m, L"Custom icon"); mi(ic, CMD_SETICON, L"For this item...", 0, 1); mi(ic, CMD_SETICON_EXT, L"For all files of this type...", 0, !f->dir); mi(ic, CMD_SETICON_DIR, L"For all folders...", 0, 1); pm_sep(ic); mi(ic, CMD_CLEARICON, L"Remove icon of this item", 0, 1); mi(ic, CMD_ICO_EXTREMOVE, L"Remove icon of all files of this type", 0, !f->dir); mi(ic, CMD_ICO_FOLDERRESET, L"Remove icon of all folders", 0, 1);
         pm_sep(m); mi(m, CMD_SHORTCUT, L"Create shortcut on Desktop", 0, 1); mi(m, CMD_SHORTCUT_HERE, L"Create shortcut here", 0, 1); pm_sep(m); mi(m, CMD_PROPS, L"Properties", 0, ns == 1);
@@ -12344,7 +12411,7 @@ static void do_cmd(int id) {
         else { vl_lock(t->path); cfg_save(); redraw(); toast(id == CMD_VIEW_LOCKUPD ? L"Locked view updated for this folder" : L"View locked for this folder (view, sort, icon size)"); } break; }
     case CMD_APP_7ZIP: case CMD_APP_WINRAR: { g_appt = 0; app_probe(); const WCHAR *ex = id == CMD_APP_7ZIP ? g_app7p : g_apprp; if (!(id == CMD_APP_7ZIP ? g_app7 : g_appr)) { toast(id == CMD_APP_7ZIP ? L"7-Zip is not installed" : L"WinRAR is not installed"); break; } WCHAR ar[MAX_PATH + 4] = L""; if (t->path[0] && !is_special(t->path)) wfmt(ar, MAX_PATH + 4, L"\"%ls\"", t->path); ShellExecuteW(S.hwnd, L"open", ex, ar[0] ? ar : NULL, t->path[0] && !is_special(t->path) ? t->path : NULL, SW_SHOWNORMAL); break; } case CMD_EXIT: PostMessageW(S.hwnd, WM_CLOSE, 0, 0); break;
     case CMD_CUT: do_copy(1); break; case CMD_COPY: do_copy(0); break; case CMD_PASTE: do_paste(); break; case CMD_SELALL: { int tot = 0, sel = 0; for (int i = 0; i < t->nv; i++) { Item *it2 = &t->it[t->view[i]]; if (it2->kind == 1) continue; tot++; if (it2->sel) sel++; } if (tot && sel == tot) sel_clear(t); else select_all(); break; } case CMD_INVERT: invert_sel(); break; case CMD_SELNONE: sel_clear(t); preview_update(); redraw(); break;
-    case CMD_RENAME: begin_rename(); break; case CMD_DELETE: do_delete(0); break; case CMD_DELETE_PERM: do_delete(1); break;
+    case CMD_RENAME: begin_rename(); break; case CMD_BATCH_RENAME: brn_open(); break; case CMD_DELETE: do_delete(0); break; case CMD_DELETE_PERM: do_delete(1); break;
     case CMD_RESTORE_TRASH: do_restore_trash(); break; case CMD_EMPTY_TRASH: do_empty_trash(); break; case CMD_TRASH: navigate(L"::trash", 1); break; case CMD_APPS: navigate(L"::apps", 1); break;
     case CMD_OPEN_VIEWER: { Item *vf = focus_item(curtab()); if (vf && !vf->dir && vf->kind != 1) open_in_viewer(vf->path); else toast(L"Select a file first"); break; }
     case CMD_WLB: navigate(L"::winlator", 1); break; case CMD_WLB_BACKUP: wlb_backup(); break; case CMD_WLB_BROWSE: wlb_browse(); break;
