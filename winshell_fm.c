@@ -4872,12 +4872,6 @@ static void wlb_remove(void);
 static void wlb_rename(int idx, const WCHAR *nn);
 static void wlb_open_idx(int idx);
 static int wlb_icon_of(int idx, WCHAR *out);
-static int backup_icon_for(const WCHAR *file, WCHAR *out) {   /* every backup shows its own icon (game icon / container icon), not one shared file-type icon */
-    out[0] = 0; const WCHAR *e = PathFindExtensionW(file); int isgs = !_wcsicmp(e, L".gs"), iswcb = !_wcsicmp(e, L".wcb"); if (!isgs && !iswcb) return 0;
-    if (iswcb) { int k = wlb_find_file(file); return k >= 0 && wlb_icon_of(k, out) && out[0]; }
-    for (int k = 0; k < C.games.n; k++) { GameE g; game_parse(C.games.v[k], &g); int ok = g.gs && !lstrcmpiW(g.gs, file) && g.icon && g.icon[0]; if (ok) scpy(out, MAX_PATH, g.icon); game_free(&g); if (ok) return 1; }
-    return 0;
-}
 static void read_apps(Tab *t) {
     for (int k = 0; k < C.apps.n; k++) if (path_exists(C.apps.v[k])) apps_push(t, C.apps.v[k], k);
     WCHAR d[MAX_PATH]; static const int sf[] = { 0x10, 0x19 }; for (int k = 0; k < 2; k++) if (SHGetSpecialFolderPathW(NULL, d, sf[k], FALSE)) apps_scan(t, d, 0, 1, 1, 1);
@@ -11000,6 +10994,12 @@ static void wlb_set(int idx, const WCHAR *name, const WCHAR *icon, const WCHAR *
     if (idx >= 0 && idx < C.wlbs.n) { free(C.wlbs.v[idx]); C.wlbs.v[idx] = s; } else { sl_add(&C.wlbs, s); free(s); }
 }
 static int wlb_icon_of(int idx, WCHAR *out) { out[0] = 0; if (idx < 0 || idx >= C.wlbs.n) return 0; WlbE g; wlbe_parse(C.wlbs.v[idx], &g); if (g.icon && g.icon[0]) scpy(out, MAX_PATH, g.icon); wlbe_free(&g); return out[0] != 0; }
+static int backup_icon_for(const WCHAR *file, WCHAR *out) {   /* every backup shows its own icon (game icon / container icon), not one shared file-type icon */
+    out[0] = 0; const WCHAR *e = PathFindExtensionW(file); int isgs = !_wcsicmp(e, L".gs"), iswcb = !_wcsicmp(e, L".wcb"); if (!isgs && !iswcb) return 0;
+    if (iswcb) { int k = wlb_find_file(file); return k >= 0 && wlb_icon_of(k, out) && out[0]; }
+    for (int k = 0; k < C.games.n; k++) { GameE g; game_parse(C.games.v[k], &g); int ok = g.gs && !lstrcmpiW(g.gs, file) && g.icon && g.icon[0]; if (ok) scpy(out, MAX_PATH, g.icon); game_free(&g); if (ok) return 1; }
+    return 0;
+}
 static void read_wlbs(Tab *t) {
     scan_backups(0);
     for (int k = 0; k < C.wlbs.n; k++) {
@@ -12216,16 +12216,16 @@ static void batch_rename(void) {
 }
 /* ---- file rules (FilePipe style): rules pick files in source folders by type / name / size / age and move, copy or delete them.
    Every run is previewed first, logged, and the last run can be undone (move / copy). Stored in file_rules.txt + file_rules_history.txt ---- */
-typedef struct { WCHAR name[80], src[600], dst[MAX_PATH], exts[160], pat[120], excl[120]; int enabled, action, rec, minkb, maxkb, mind, maxd; } FRule;   /* action 0 move, 1 copy, 2 delete (Recycle Bin) */
-#define FR_MAX 48
-static FRule g_fr[FR_MAX]; static int g_nfr, g_fr_loaded;
-typedef struct { WCHAR *s; int n, cap; } WBuf;
-static void wb_add(WBuf *b, const WCHAR *t) {
+typedef struct { WCHAR name[80], src[600], dst[MAX_PATH], exts[160], pat[120], excl[120]; int enabled, action, rec, minkb, maxkb, mind, maxd; } FrlRule;   /* action 0 move, 1 copy, 2 delete (Recycle Bin) */
+#define FRL_MAX 48
+static FrlRule g_frl[FRL_MAX]; static int g_nfrl, g_frl_loaded;
+typedef struct { WCHAR *s; int n, cap; } FrlBuf;
+static void frlb_add(FrlBuf *b, const WCHAR *t) {
     int l = lstrlenW(t); if (b->n + l + 1 > b->cap) { int nc = (b->n + l + 1) * 2 + 256; WCHAR *ns = (WCHAR *)realloc(b->s, (size_t)nc * sizeof(WCHAR)); if (!ns) return; b->s = ns; b->cap = nc; }
     memcpy(b->s + b->n, t, (size_t)l * sizeof(WCHAR)); b->n += l; b->s[b->n] = 0;
 }
-static void fr_path(WCHAR *o, int hist) { wfmt(o, MAX_PATH, hist ? L"%ls\\file_rules_history.txt" : L"%ls\\file_rules.txt", CONFIG_DIR); }
-static WCHAR *fr_read(const WCHAR *path) {   /* UTF-16 text file -> heap string (NULL when missing / empty) */
+static void frl_path(WCHAR *o, int hist) { wfmt(o, MAX_PATH, hist ? L"%ls\\file_rules_history.txt" : L"%ls\\file_rules.txt", CONFIG_DIR); }
+static WCHAR *frl_read(const WCHAR *path) {   /* UTF-16 text file -> heap string (NULL when missing / empty) */
     HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); if (h == INVALID_HANDLE_VALUE) return NULL;
     DWORD sz = GetFileSize(h, NULL), got = 0; if (sz < 2 || sz > 64u * 1024 * 1024) { CloseHandle(h); return NULL; }
     WCHAR *b = (WCHAR *)malloc((size_t)sz + 4); if (!b) { CloseHandle(h); return NULL; }
@@ -12233,56 +12233,56 @@ static WCHAR *fr_read(const WCHAR *path) {   /* UTF-16 text file -> heap string 
     if (b[0] == 0xFEFF) { WCHAR *r = wdup(b + 1); free(b); return r; }
     return b;
 }
-static void fr_write(const WCHAR *path, const WCHAR *text) {
+static void frl_write(const WCHAR *path, const WCHAR *text) {
     HANDLE h = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL); if (h == INVALID_HANDLE_VALUE) return;
     DWORD w; WCHAR bom = 0xFEFF; WriteFile(h, &bom, 2, &w, NULL); WriteFile(h, text, (DWORD)lstrlenW(text) * 2, &w, NULL); CloseHandle(h);
 }
-static void fr_clean(WCHAR *s) { for (; *s; s++) if (*s == '\t' || *s == '\r' || *s == '\n') *s = ' '; }
-static void fr_save(void) {
-    WBuf b = { 0 };
-    for (int i = 0; i < g_nfr; i++) { FRule *r = &g_fr[i]; fr_clean(r->name); fr_clean(r->src); fr_clean(r->dst); fr_clean(r->exts); fr_clean(r->pat); fr_clean(r->excl); WCHAR nums[160];
+static void frl_clean(WCHAR *s) { for (; *s; s++) if (*s == '\t' || *s == '\r' || *s == '\n') *s = ' '; }
+static void frl_save(void) {
+    FrlBuf b = { 0 };
+    for (int i = 0; i < g_nfrl; i++) { FrlRule *r = &g_frl[i]; frl_clean(r->name); frl_clean(r->src); frl_clean(r->dst); frl_clean(r->exts); frl_clean(r->pat); frl_clean(r->excl); WCHAR nums[160];
         wfmt(nums, 160, L"%d\t%d\t%d\t%d\t%d\t%d\t%d\n", r->enabled, r->action, r->rec, r->minkb, r->maxkb, r->mind, r->maxd);
-        wb_add(&b, r->name); wb_add(&b, L"\t"); wb_add(&b, r->src); wb_add(&b, L"\t"); wb_add(&b, r->dst); wb_add(&b, L"\t"); wb_add(&b, r->exts); wb_add(&b, L"\t"); wb_add(&b, r->pat); wb_add(&b, L"\t"); wb_add(&b, r->excl); wb_add(&b, L"\t"); wb_add(&b, nums); }
-    WCHAR p[MAX_PATH]; fr_path(p, 0); fr_write(p, b.s ? b.s : L""); free(b.s);
+        frlb_add(&b, r->name); frlb_add(&b, L"\t"); frlb_add(&b, r->src); frlb_add(&b, L"\t"); frlb_add(&b, r->dst); frlb_add(&b, L"\t"); frlb_add(&b, r->exts); frlb_add(&b, L"\t"); frlb_add(&b, r->pat); frlb_add(&b, L"\t"); frlb_add(&b, r->excl); frlb_add(&b, L"\t"); frlb_add(&b, nums); }
+    WCHAR p[MAX_PATH]; frl_path(p, 0); frl_write(p, b.s ? b.s : L""); free(b.s);
 }
-static void fr_load(void) {
-    if (g_fr_loaded) return; g_fr_loaded = 1; g_nfr = 0; WCHAR p[MAX_PATH]; fr_path(p, 0); WCHAR *t = fr_read(p); if (!t) return; WCHAR *ln = t;
-    while (*ln && g_nfr < FR_MAX) {
+static void frl_load(void) {
+    if (g_frl_loaded) return; g_frl_loaded = 1; g_nfrl = 0; WCHAR p[MAX_PATH]; frl_path(p, 0); WCHAR *t = frl_read(p); if (!t) return; WCHAR *ln = t;
+    while (*ln && g_nfrl < FRL_MAX) {
         WCHAR *nl = wcschr(ln, '\n'); if (nl) *nl = 0; int ll = lstrlenW(ln); if (ll && ln[ll - 1] == 0x0D) ln[ll - 1] = 0;
         WCHAR *f[14]; int nf = 0; WCHAR *q = ln; while (nf < 14) { f[nf++] = q; WCHAR *tb = wcschr(q, '\t'); if (!tb) break; *tb = 0; q = tb + 1; }
-        if (nf >= 13) { FRule *r = &g_fr[g_nfr++]; memset(r, 0, sizeof *r); scpy(r->name, 80, f[0]); scpy(r->src, 600, f[1]); scpy(r->dst, MAX_PATH, f[2]); scpy(r->exts, 160, f[3]); scpy(r->pat, 120, f[4]); scpy(r->excl, 120, f[5]);
+        if (nf >= 13) { FrlRule *r = &g_frl[g_nfrl++]; memset(r, 0, sizeof *r); scpy(r->name, 80, f[0]); scpy(r->src, 600, f[1]); scpy(r->dst, MAX_PATH, f[2]); scpy(r->exts, 160, f[3]); scpy(r->pat, 120, f[4]); scpy(r->excl, 120, f[5]);
             r->enabled = _wtoi(f[6]); r->action = _wtoi(f[7]); r->rec = _wtoi(f[8]); r->minkb = _wtoi(f[9]); r->maxkb = _wtoi(f[10]); r->mind = _wtoi(f[11]); r->maxd = _wtoi(f[12]); if (r->action < 0 || r->action > 2) r->action = 0; }
         if (!nl) break; ln = nl + 1;
     }
     free(t);
 }
 /* the plan = every file the rules would touch */
-typedef struct { WCHAR *src, *dst; u64 size; int action; } FPlan;
-static FPlan *g_pl; static int g_npl, g_plcap, g_pltrunc; static u64 g_pltot;
-static void pl_clear(void) { for (int i = 0; i < g_npl; i++) { free(g_pl[i].src); free(g_pl[i].dst); } free(g_pl); g_pl = NULL; g_npl = g_plcap = g_pltrunc = 0; g_pltot = 0; }
-static void pl_add(const WCHAR *src, const WCHAR *dst, u64 sz, int action) {
-    if (g_npl == g_plcap) { int nc = g_plcap ? g_plcap * 2 : 256; FPlan *np = (FPlan *)realloc(g_pl, (size_t)nc * sizeof(FPlan)); if (!np) return; g_pl = np; g_plcap = nc; }
-    g_pl[g_npl].src = wdup(src); g_pl[g_npl].dst = wdup(dst); g_pl[g_npl].size = sz; g_pl[g_npl].action = action; g_npl++; g_pltot += sz;
+typedef struct { WCHAR *src, *dst; u64 size; int action; } FrlPlan;
+static FrlPlan *g_frlp; static int g_nfrlp, g_frlpcap, g_frlptrunc; static u64 g_frlptot;
+static void frlp_clear(void) { for (int i = 0; i < g_nfrlp; i++) { free(g_frlp[i].src); free(g_frlp[i].dst); } free(g_frlp); g_frlp = NULL; g_nfrlp = g_frlpcap = g_frlptrunc = 0; g_frlptot = 0; }
+static void frlp_add(const WCHAR *src, const WCHAR *dst, u64 sz, int action) {
+    if (g_nfrlp == g_frlpcap) { int nc = g_frlpcap ? g_frlpcap * 2 : 256; FrlPlan *np = (FrlPlan *)realloc(g_frlp, (size_t)nc * sizeof(FrlPlan)); if (!np) return; g_frlp = np; g_frlpcap = nc; }
+    g_frlp[g_nfrlp].src = wdup(src); g_frlp[g_nfrlp].dst = wdup(dst); g_frlp[g_nfrlp].size = sz; g_frlp[g_nfrlp].action = action; g_nfrlp++; g_frlptot += sz;
 }
-static int fr_ext_ok(const WCHAR *name, const WCHAR *list) {
+static int frl_ext_ok(const WCHAR *name, const WCHAR *list) {
     if (!list[0]) return 1; const WCHAR *e = PathFindExtensionW(name); if (!*e) return 0; e++;
     WCHAR buf[160]; scpy(buf, 160, list); WCHAR *c = buf;
     while (*c) { while (*c == ';' || *c == ',' || *c == ' ' || *c == '.') c++; WCHAR *s0 = c; while (*c && *c != ';' && *c != ',' && *c != ' ') c++; WCHAR sv = *c; *c = 0; if (*s0 && !_wcsicmp(s0, e)) return 1; if (!sv) break; c++; }
     return 0;
 }
-static void fr_walk(const FRule *r, const WCHAR *root, const WCHAR *dir, int depth, FILETIME now) {
+static void frl_walk(const FrlRule *r, const WCHAR *root, const WCHAR *dir, int depth, FILETIME now) {
     WCHAR pat[MAX_PATH]; path_join(pat, MAX_PATH, dir, L"*"); WIN32_FIND_DATAW fd; HANDLE h = ff_first(pat, &fd); if (h == INVALID_HANDLE_VALUE) return;
     int dl = lstrlenW(r->dst);
     do {
         if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
-        if (g_npl >= 5000) { g_pltrunc = 1; break; }
+        if (g_nfrlp >= 5000) { g_frlptrunc = 1; break; }
         WCHAR full[MAX_PATH]; path_join(full, MAX_PATH, dir, fd.cFileName);
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-            if (r->rec && depth < 12 && !(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) { if (r->action != 2 && dl && !_wcsicmp(full, r->dst)) continue; fr_walk(r, root, full, depth + 1, now); }
+            if (r->rec && depth < 12 && !(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) { if (r->action != 2 && dl && !_wcsicmp(full, r->dst)) continue; frl_walk(r, root, full, depth + 1, now); }
             continue;
         }
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_SYSTEM) continue;
-        if (!fr_ext_ok(fd.cFileName, r->exts)) continue;
+        if (!frl_ext_ok(fd.cFileName, r->exts)) continue;
         if (r->pat[0] && !PathMatchSpecW(fd.cFileName, r->pat)) continue;
         if (r->excl[0] && PathMatchSpecW(fd.cFileName, r->excl)) continue;
         u64 sz = ((u64)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
@@ -12296,60 +12296,60 @@ static void fr_walk(const FRule *r, const WCHAR *root, const WCHAR *dir, int dep
             if (!_wcsicmp(dir, dd)) continue;   /* already in its destination folder */
             path_join(dst, MAX_PATH, dd, fd.cFileName);
         }
-        pl_add(full, dst, sz, r->action);
+        frlp_add(full, dst, sz, r->action);
     } while (FindNextFileW(h, &fd));
     FindClose(h);
 }
-static int fr_collect(const FRule *r) {   /* adds the matching files to the plan; 0 when the rule is incomplete */
+static int frl_collect(const FrlRule *r) {   /* adds the matching files to the plan; 0 when the rule is incomplete */
     if (!r->src[0] || (r->action != 2 && !r->dst[0])) return 0;
     FILETIME now; GetSystemTimeAsFileTime(&now); WCHAR sp[600]; scpy(sp, 600, r->src); WCHAR *c = sp;
     while (*c) { WCHAR *e = wcschr(c, ';'); if (e) *e = 0; WCHAR *s0 = c; while (*s0 == ' ') s0++; int l = lstrlenW(s0); while (l > 3 && (s0[l - 1] == ' ' || s0[l - 1] == '\\')) s0[--l] = 0;
-        if (*s0 && dir_exists(s0)) fr_walk(r, s0, s0, 0, now); if (!e) break; c = e + 1; }
+        if (*s0 && dir_exists(s0)) frl_walk(r, s0, s0, 0, now); if (!e) break; c = e + 1; }
     return 1;
 }
-static void fr_unique(WCHAR *dst) {   /* name (2).ext when the target name is taken */
+static void frl_unique(WCHAR *dst) {   /* name (2).ext when the target name is taken */
     if (!path_exists(dst)) return; WCHAR dir[MAX_PATH], base[MAX_PATH], ext[64]; parent_of(dst, dir); scpy(base, MAX_PATH, base_name(dst)); WCHAR *e = PathFindExtensionW(base); scpy(ext, 64, e); *e = 0;
     for (int k = 2; k < 1000; k++) { WCHAR nm[MAX_PATH + 16], np[MAX_PATH]; wfmt(nm, MAX_PATH + 16, L"%ls (%d)%ls", base, k, ext); path_join(np, MAX_PATH, dir, nm); if (!path_exists(np)) { scpy(dst, MAX_PATH, np); return; } }
 }
-static void fr_hist_save(const WCHAR *newtext) {   /* keeps the last 10 runs */
-    WCHAR hp[MAX_PATH]; fr_path(hp, 1); WCHAR *old = fr_read(hp); WBuf o = { 0 };
+static void frl_hist_save(const WCHAR *newtext) {   /* keeps the last 10 runs */
+    WCHAR hp[MAX_PATH]; frl_path(hp, 1); WCHAR *old = frl_read(hp); FrlBuf o = { 0 };
     if (old) { int nr = 0; for (WCHAR *q = old; *q;) { if (q[0] == 'R' && q[1] == '\t') nr++; WCHAR *nl = wcschr(q, '\n'); if (!nl) break; q = nl + 1; }
         int skip = nr > 9 ? nr - 9 : 0, idx = -1;
-        for (WCHAR *q = old; *q;) { WCHAR *nl = wcschr(q, '\n'); int len = nl ? (int)(nl - q) + 1 : lstrlenW(q); if (q[0] == 'R' && q[1] == '\t') idx++; if (idx >= skip) { WCHAR sv = q[len]; q[len] = 0; wb_add(&o, q); q[len] = sv; } if (!nl) break; q = nl + 1; }
+        for (WCHAR *q = old; *q;) { WCHAR *nl = wcschr(q, '\n'); int len = nl ? (int)(nl - q) + 1 : lstrlenW(q); if (q[0] == 'R' && q[1] == '\t') idx++; if (idx >= skip) { WCHAR sv = q[len]; q[len] = 0; frlb_add(&o, q); q[len] = sv; } if (!nl) break; q = nl + 1; }
         free(old); }
-    wb_add(&o, newtext); fr_write(hp, o.s ? o.s : L""); free(o.s);
+    frlb_add(&o, newtext); frl_write(hp, o.s ? o.s : L""); free(o.s);
 }
-static void fr_exec(const WCHAR *runname) {
+static void frl_exec(const WCHAR *runname) {
     SYSTEMTIME st; GetLocalTime(&st); WCHAR runid[40], when[40], head[300], nums[40];
     wfmt(runid, 40, L"%04d%02d%02d%02d%02d%02d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond); wfmt(when, 40, L"%04d-%02d-%02d %02d:%02d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute);
-    WBuf fl = { 0 }; int ok = 0, fail = 0, del = 0, moved = 0;
-    for (int i = 0; i < g_npl; i++) {
-        FPlan *p = &g_pl[i]; int good = 0;
+    FrlBuf fl = { 0 }; int ok = 0, fail = 0, del = 0, moved = 0;
+    for (int i = 0; i < g_nfrlp; i++) {
+        FrlPlan *p = &g_frlp[i]; int good = 0;
         if (p->action == 2) {
             WCHAR from[MAX_PATH + 2]; memset(from, 0, sizeof from); scpy(from, MAX_PATH, p->src); SHFILEOPSTRUCTW fo; memset(&fo, 0, sizeof fo); fo.wFunc = FO_DELETE; fo.pFrom = from; fo.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
             good = !SHFileOperationW(&fo) && !fo.fAnyOperationsAborted; if (good) del++;
         } else {
-            WCHAR dir[MAX_PATH], dst[MAX_PATH]; scpy(dst, MAX_PATH, p->dst); parent_of(dst, dir); SHCreateDirectoryExW(NULL, dir, NULL); fr_unique(dst);
+            WCHAR dir[MAX_PATH], dst[MAX_PATH]; scpy(dst, MAX_PATH, p->dst); parent_of(dst, dir); SHCreateDirectoryExW(NULL, dir, NULL); frl_unique(dst);
             good = p->action == 1 ? CopyFileW(p->src, dst, TRUE) : MoveFileExW(p->src, dst, MOVEFILE_COPY_ALLOWED);
-            if (good) { moved++; wb_add(&fl, L"F\t"); wb_add(&fl, runid); wb_add(&fl, L"\t"); wb_add(&fl, p->src); wb_add(&fl, L"\t"); wb_add(&fl, dst); wb_add(&fl, p->action ? L"\t1\n" : L"\t0\n"); }
+            if (good) { moved++; frlb_add(&fl, L"F\t"); frlb_add(&fl, runid); frlb_add(&fl, L"\t"); frlb_add(&fl, p->src); frlb_add(&fl, L"\t"); frlb_add(&fl, dst); frlb_add(&fl, p->action ? L"\t1\n" : L"\t0\n"); }
         }
         if (good) ok++; else fail++;
     }
-    WBuf all = { 0 }; WCHAR rn[100]; scpy(rn, 100, runname); fr_clean(rn); wfmt(nums, 40, L"%d\t%d\n", moved, del); wfmt(head, 300, L"R\t%ls\t%ls\t%ls\t", runid, when, rn);
-    wb_add(&all, head); wb_add(&all, nums); if (fl.s) wb_add(&all, fl.s); fr_hist_save(all.s ? all.s : L""); free(fl.s); free(all.s);
+    FrlBuf all = { 0 }; WCHAR rn[100]; scpy(rn, 100, runname); frl_clean(rn); wfmt(nums, 40, L"%d\t%d\n", moved, del); wfmt(head, 300, L"R\t%ls\t%ls\t%ls\t", runid, when, rn);
+    frlb_add(&all, head); frlb_add(&all, nums); if (fl.s) frlb_add(&all, fl.s); frl_hist_save(all.s ? all.s : L""); free(fl.s); free(all.s);
     WCHAR m[160]; if (fail) wfmt(m, 160, L"File rules: %d done, %d failed", ok, fail); else wfmt(m, 160, L"File rules: %d file(s) done", ok); toast(m); reload(1);
 }
-static int fr_last_run(WCHAR *runid, WCHAR *name, WCHAR *when, int *nf, int *nd) {
-    WCHAR hp[MAX_PATH]; fr_path(hp, 1); WCHAR *t = fr_read(hp); if (!t) return 0; int found = 0; WCHAR *q = t;
+static int frl_last_run(WCHAR *runid, WCHAR *name, WCHAR *when, int *nf, int *nd) {
+    WCHAR hp[MAX_PATH]; frl_path(hp, 1); WCHAR *t = frl_read(hp); if (!t) return 0; int found = 0; WCHAR *q = t;
     while (*q) { WCHAR *nl = wcschr(q, '\n'); if (nl) *nl = 0;
         if (q[0] == 'R' && q[1] == '\t') { WCHAR *f[8]; int k = 0; WCHAR *z = q; while (k < 8) { f[k++] = z; WCHAR *tb = wcschr(z, '\t'); if (!tb) break; *tb = 0; z = tb + 1; }
             if (k >= 6) { scpy(runid, 40, f[1]); scpy(when, 40, f[2]); scpy(name, 100, f[3]); *nf = _wtoi(f[4]); *nd = _wtoi(f[5]); found = 1; } }
         if (!nl) break; q = nl + 1; }
     free(t); return found;
 }
-static void fr_undo(void) {
-    WCHAR rid[40], rn[100], rw[40]; int nf = 0, nd = 0; if (!fr_last_run(rid, rn, rw, &nf, &nd)) { toast(L"There is no file-rules run to undo"); return; }
-    WCHAR hp[MAX_PATH]; fr_path(hp, 1); WCHAR *t = fr_read(hp); if (!t) return; WBuf keep = { 0 }; int undone = 0, failed = 0, rl = lstrlenW(rid);
+static void frl_undo(void) {
+    WCHAR rid[40], rn[100], rw[40]; int nf = 0, nd = 0; if (!frl_last_run(rid, rn, rw, &nf, &nd)) { toast(L"There is no file-rules run to undo"); return; }
+    WCHAR hp[MAX_PATH]; frl_path(hp, 1); WCHAR *t = frl_read(hp); if (!t) return; FrlBuf keep = { 0 }; int undone = 0, failed = 0, rl = lstrlenW(rid);
     for (WCHAR *q = t; *q;) {
         WCHAR *nl = wcschr(q, '\n'); int len = nl ? (int)(nl - q) + 1 : lstrlenW(q); int mine = (q[0] == 'F' || q[0] == 'R') && q[1] == '\t' && !wcsncmp(q + 2, rid, rl) && q[2 + rl] == '\t';
         if (mine && q[0] == 'F') {
@@ -12357,35 +12357,35 @@ static void fr_undo(void) {
             while (k < 6) { f[k++] = z; WCHAR *tb = wcschr(z, '\t'); if (!tb) break; *tb = 0; z = tb + 1; }
             if (k >= 5) { int copy = _wtoi(f[4]); if (copy) { if (DeleteFileW(f[3])) undone++; else failed++; } else { WCHAR dir[MAX_PATH]; parent_of(f[2], dir); SHCreateDirectoryExW(NULL, dir, NULL); if (MoveFileExW(f[3], f[2], MOVEFILE_COPY_ALLOWED)) undone++; else failed++; } }
             free(cp);
-        } else if (!mine) { WCHAR sv = q[len]; q[len] = 0; wb_add(&keep, q); q[len] = sv; }
+        } else if (!mine) { WCHAR sv = q[len]; q[len] = 0; frlb_add(&keep, q); q[len] = sv; }
         if (!nl) break; q = nl + 1;
     }
-    fr_write(hp, keep.s ? keep.s : L""); free(keep.s); free(t);
+    frl_write(hp, keep.s ? keep.s : L""); free(keep.s); free(t);
     WCHAR m[200]; wfmt(m, 200, failed ? L"Undid %d file(s), %d could not be restored" : (nd ? L"Undid %d file(s) - deleted files are in the Recycle Bin" : L"Undid %d file(s)"), undone, failed); toast(m); reload(1);
 }
-static void fr_summary(const FRule *r, WCHAR *o, int cap) {
+static void frl_summary(const FrlRule *r, WCHAR *o, int cap) {
     const WCHAR *flt = r->exts[0] ? r->exts : (r->pat[0] ? r->pat : L"all files"); WCHAR s[330]; scpy(s, 330, r->src);
     if (r->action == 2) wfmt(o, cap, L"Delete %ls from %ls", flt, s); else wfmt(o, cap, L"%ls %ls from %ls to %ls", r->action ? L"Copy" : L"Move", flt, s, r->dst);
 }
-static WCHAR g_pl_title[160], g_pl_name[100];
-static void fp_build(Dlg *d) {
-    WCHAR b[300], s[40], l[300]; fmt_bytes(g_pltot, s, 40); dlg_head(d, g_pl_title); wfmt(b, 300, L"%d file(s), %ls%ls", g_npl, s, g_pltrunc ? L"  (list limited to the first 5000)" : L""); dlg_note(d, b);
-    if (!g_npl) { dlg_note(d, L"Nothing matches right now."); return; }
+static WCHAR g_frlp_title[160], g_frlp_name[100];
+static void frlp_build(Dlg *d) {
+    WCHAR b[300], s[40], l[300]; fmt_bytes(g_frlptot, s, 40); dlg_head(d, g_frlp_title); wfmt(b, 300, L"%d file(s), %ls%ls", g_nfrlp, s, g_frlptrunc ? L"  (list limited to the first 5000)" : L""); dlg_note(d, b);
+    if (!g_nfrlp) { dlg_note(d, L"Nothing matches right now."); return; }
     dlg_note(d, L"Nothing has been changed yet. Press Run now to do this:");
-    for (int i = 0; i < g_npl && i < 40; i++) { if (g_pl[i].action == 2) wfmt(l, 300, L"Delete  %ls   (to the Recycle Bin)", base_name(g_pl[i].src)); else { WCHAR pf[MAX_PATH]; parent_of(g_pl[i].dst, pf); wfmt(l, 300, L"%ls  %ls   >   %ls", g_pl[i].action ? L"Copy" : L"Move", base_name(g_pl[i].src), pf); } dlg_note(d, l); }
-    if (g_npl > 40) { wfmt(b, 300, L"... and %d more", g_npl - 40); dlg_note(d, b); }
+    for (int i = 0; i < g_nfrlp && i < 40; i++) { if (g_frlp[i].action == 2) wfmt(l, 300, L"Delete  %ls   (to the Recycle Bin)", base_name(g_frlp[i].src)); else { WCHAR pf[MAX_PATH]; parent_of(g_frlp[i].dst, pf); wfmt(l, 300, L"%ls  %ls   >   %ls", g_frlp[i].action ? L"Copy" : L"Move", base_name(g_frlp[i].src), pf); } dlg_note(d, l); }
+    if (g_nfrlp > 40) { wfmt(b, 300, L"... and %d more", g_nfrlp - 40); dlg_note(d, b); }
 }
-static int fp_act(Dlg *d, Row *r, int id) { (void)d; (void)r; return id; }
-static void fr_preview_run(int ridx) {   /* ridx < 0: all enabled rules */
-    pl_clear(); int bad = 0;
-    if (ridx >= 0) { if (!fr_collect(&g_fr[ridx])) bad = 1; wfmt(g_pl_title, 160, L"Preview: %ls", g_fr[ridx].name); scpy(g_pl_name, 100, g_fr[ridx].name); }
-    else { for (int i = 0; i < g_nfr; i++) if (g_fr[i].enabled && !fr_collect(&g_fr[i])) bad++; scpy(g_pl_title, 160, L"Preview: all enabled rules"); scpy(g_pl_name, 100, L"All rules"); }
+static int frlp_act(Dlg *d, Row *r, int id) { (void)d; (void)r; return id; }
+static void frl_preview_run(int ridx) {   /* ridx < 0: all enabled rules */
+    frlp_clear(); int bad = 0;
+    if (ridx >= 0) { if (!frl_collect(&g_frl[ridx])) bad = 1; wfmt(g_frlp_title, 160, L"Preview: %ls", g_frl[ridx].name); scpy(g_frlp_name, 100, g_frl[ridx].name); }
+    else { for (int i = 0; i < g_nfrl; i++) if (g_frl[i].enabled && !frl_collect(&g_frl[i])) bad++; scpy(g_frlp_title, 160, L"Preview: all enabled rules"); scpy(g_frlp_name, 100, L"All rules"); }
     if (ridx >= 0 && bad) { toast(L"This rule needs a source folder (and a destination folder for Move / Copy)"); return; }
-    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rules - preview"); d.w = px(680); d.h = px(620); d.build = fp_build; d.act = fp_act;
-    if (g_npl) dlg_foot(&d, 1, L"Run now", 1); dlg_foot(&d, 2, g_npl ? L"Cancel" : L"Close", 0);
-    int res = dlg_run(&d); if (res == 1 && g_npl) fr_exec(g_pl_name); pl_clear();
+    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rules - preview"); d.w = px(680); d.h = px(620); d.build = frlp_build; d.act = frlp_act;
+    if (g_nfrlp) dlg_foot(&d, 1, L"Run now", 1); dlg_foot(&d, 2, g_nfrlp ? L"Cancel" : L"Close", 0);
+    int res = dlg_run(&d); if (res == 1 && g_nfrlp) frl_exec(g_frlp_name); frlp_clear();
 }
-static void fr_template(FRule *r, int k) {
+static void frl_template(FrlRule *r, int k) {
     WCHAR up[MAX_PATH], dl[MAX_PATH], pic[MAX_PATH], vid[MAX_PATH], mus[MAX_PATH], doc[MAX_PATH];
     if (!GetEnvironmentVariableW(L"USERPROFILE", up, MAX_PATH)) scpy(up, MAX_PATH, L"C:\\Users\\Public"); path_join(dl, MAX_PATH, up, L"Downloads");
     if (!SHGetSpecialFolderPathW(NULL, pic, 0x27, TRUE)) path_join(pic, MAX_PATH, up, L"Pictures"); if (!SHGetSpecialFolderPathW(NULL, vid, 0x0E, TRUE)) path_join(vid, MAX_PATH, up, L"Videos");
@@ -12401,49 +12401,49 @@ static void fr_template(FRule *r, int k) {
     default: scpy(r->name, 80, L"Old downloads (30+ days) to Recycle Bin"); r->action = 2; r->mind = 30; break;
     }
 }
-static FRule g_fe; static int g_fe_idx;
-static const WCHAR *const FR_ACT[] = { L"Move", L"Copy", L"Delete (Recycle Bin)" };
-static void fe_build(Dlg *d) {
-    dlg_head(d, g_fe_idx < 0 ? L"New rule" : L"Edit rule");
-    dlg_text(d, 10, L"Rule name", g_fe.name, 80); dlg_check(d, 11, L"Rule is on", &g_fe.enabled); dlg_choice(d, 12, L"Action", &g_fe.action, FR_ACT, 3);
-    dlg_head(d, L"Source folders"); dlg_text(d, 13, L"Folders (separate with ;)", g_fe.src, 600); dlg_btn(d, 30, L"Add a source folder..."); dlg_check(d, 14, L"Include sub-folders (keeps their folder structure)", &g_fe.rec);
-    if (g_fe.action != 2) { dlg_head(d, L"Destination"); dlg_text(d, 15, L"Destination folder", g_fe.dst, MAX_PATH); dlg_btn(d, 31, L"Choose destination folder..."); }
-    dlg_head(d, L"Which files"); dlg_text(d, 16, L"File types (e.g. jpg;png;gif)", g_fe.exts, 160); dlg_text(d, 17, L"Name pattern (e.g. IMG_*)", g_fe.pat, 120); dlg_text(d, 18, L"Leave out names (e.g. *_keep*)", g_fe.excl, 120);
-    dlg_spin(d, 19, L"At least this big (KB, 0 = any)", &g_fe.minkb, 0, 2000000000, 100, NULL); dlg_spin(d, 20, L"At most this big (KB, 0 = any)", &g_fe.maxkb, 0, 2000000000, 100, NULL);
-    dlg_spin(d, 21, L"Older than (days, 0 = any)", &g_fe.mind, 0, 36500, 1, NULL); dlg_spin(d, 22, L"Newer than (days, 0 = any)", &g_fe.maxd, 0, 36500, 1, NULL);
+static FrlRule g_frle; static int g_frle_idx;
+static const WCHAR *const FRL_ACT[] = { L"Move", L"Copy", L"Delete (Recycle Bin)" };
+static void frle_build(Dlg *d) {
+    dlg_head(d, g_frle_idx < 0 ? L"New rule" : L"Edit rule");
+    dlg_text(d, 10, L"Rule name", g_frle.name, 80); dlg_check(d, 11, L"Rule is on", &g_frle.enabled); dlg_choice(d, 12, L"Action", &g_frle.action, FRL_ACT, 3);
+    dlg_head(d, L"Source folders"); dlg_text(d, 13, L"Folders (separate with ;)", g_frle.src, 600); dlg_btn(d, 30, L"Add a source folder..."); dlg_check(d, 14, L"Include sub-folders (keeps their folder structure)", &g_frle.rec);
+    if (g_frle.action != 2) { dlg_head(d, L"Destination"); dlg_text(d, 15, L"Destination folder", g_frle.dst, MAX_PATH); dlg_btn(d, 31, L"Choose destination folder..."); }
+    dlg_head(d, L"Which files"); dlg_text(d, 16, L"File types (e.g. jpg;png;gif)", g_frle.exts, 160); dlg_text(d, 17, L"Name pattern (e.g. IMG_*)", g_frle.pat, 120); dlg_text(d, 18, L"Leave out names (e.g. *_keep*)", g_frle.excl, 120);
+    dlg_spin(d, 19, L"At least this big (KB, 0 = any)", &g_frle.minkb, 0, 2000000000, 100, NULL); dlg_spin(d, 20, L"At most this big (KB, 0 = any)", &g_frle.maxkb, 0, 2000000000, 100, NULL);
+    dlg_spin(d, 21, L"Older than (days, 0 = any)", &g_frle.mind, 0, 36500, 1, NULL); dlg_spin(d, 22, L"Newer than (days, 0 = any)", &g_frle.maxd, 0, 36500, 1, NULL);
 }
-static int fe_act(Dlg *d, Row *r, int id) {
+static int frle_act(Dlg *d, Row *r, int id) {
     if (!r) return id;
-    if (id == 30 || id == 31) { WCHAR pth[MAX_PATH]; if (fd_pick_folder(d->hw, id == 30 ? L"Choose a source folder" : L"Choose the destination folder", pth, 1)) { if (id == 31) scpy(g_fe.dst, MAX_PATH, pth); else { if (g_fe.src[0]) scat(g_fe.src, 600, L";"); scat(g_fe.src, 600, pth); } } }
+    if (id == 30 || id == 31) { WCHAR pth[MAX_PATH]; if (fd_pick_folder(d->hw, id == 30 ? L"Choose a source folder" : L"Choose the destination folder", pth, 1)) { if (id == 31) scpy(g_frle.dst, MAX_PATH, pth); else { if (g_frle.src[0]) scat(g_frle.src, 600, L";"); scat(g_frle.src, 600, pth); } } }
     return 0;
 }
-static void fr_edit(int idx, int tmpl) {
-    g_fe_idx = idx; memset(&g_fe, 0, sizeof g_fe);
-    if (idx >= 0) g_fe = g_fr[idx]; else { g_fe.enabled = 1; if (tmpl >= 0) fr_template(&g_fe, tmpl); else { scpy(g_fe.name, 80, L"New rule"); WCHAR up[MAX_PATH]; if (GetEnvironmentVariableW(L"USERPROFILE", up, MAX_PATH)) path_join(g_fe.src, MAX_PATH, up, L"Downloads"); } }
-    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rule"); d.w = px(660); d.h = px(740); d.build = fe_build; d.act = fe_act;
+static void frl_edit(int idx, int tmpl) {
+    g_frle_idx = idx; memset(&g_frle, 0, sizeof g_frle);
+    if (idx >= 0) g_frle = g_frl[idx]; else { g_frle.enabled = 1; if (tmpl >= 0) frl_template(&g_frle, tmpl); else { scpy(g_frle.name, 80, L"New rule"); WCHAR up[MAX_PATH]; if (GetEnvironmentVariableW(L"USERPROFILE", up, MAX_PATH)) path_join(g_frle.src, MAX_PATH, up, L"Downloads"); } }
+    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rule"); d.w = px(660); d.h = px(740); d.build = frle_build; d.act = frle_act;
     dlg_foot(&d, 1, L"Save", 1); dlg_foot(&d, 4, L"Save and preview", 0); if (idx >= 0) dlg_foot(&d, 5, L"Delete rule", 0); dlg_foot(&d, 2, L"Cancel", 0);
     int res = dlg_run(&d); int at = idx;
-    if (res == 1 || res == 4) { if (!g_fe.name[0]) scpy(g_fe.name, 80, L"Rule"); if (idx < 0) { if (g_nfr >= FR_MAX) { toast(L"Too many rules"); return; } at = g_nfr++; } g_fr[at] = g_fe; fr_save(); if (res == 4) fr_preview_run(at); }
-    else if (res == 5 && idx >= 0) { for (int i = idx; i < g_nfr - 1; i++) g_fr[i] = g_fr[i + 1]; g_nfr--; fr_save(); }
+    if (res == 1 || res == 4) { if (!g_frle.name[0]) scpy(g_frle.name, 80, L"Rule"); if (idx < 0) { if (g_nfrl >= FRL_MAX) { toast(L"Too many rules"); return; } at = g_nfrl++; } g_frl[at] = g_frle; frl_save(); if (res == 4) frl_preview_run(at); }
+    else if (res == 5 && idx >= 0) { for (int i = idx; i < g_nfrl - 1; i++) g_frl[i] = g_frl[i + 1]; g_nfrl--; frl_save(); }
 }
-static void frm_build(Dlg *d) {
+static void frlm_build(Dlg *d) {
     WCHAR b[300], sm[300], nm[120]; dlg_head(d, L"File rules");
     dlg_note(d, L"A rule picks files in source folders by type, name, size or age and moves, copies or deletes them. You always get a preview first, and the last run can be undone.");
-    if (!g_nfr) dlg_note(d, L"No rules yet - add one below or start from a template.");
-    for (int i = 0; i < g_nfr; i++) { fr_summary(&g_fr[i], sm, 300); wfmt(nm, 120, L"%ls%ls", g_fr[i].enabled ? L"" : L"(off)  ", g_fr[i].name); dlg_item(d, 100 + i, nm, sm, 0); }
+    if (!g_nfrl) dlg_note(d, L"No rules yet - add one below or start from a template.");
+    for (int i = 0; i < g_nfrl; i++) { frl_summary(&g_frl[i], sm, 300); wfmt(nm, 120, L"%ls%ls", g_frl[i].enabled ? L"" : L"(off)  ", g_frl[i].name); dlg_item(d, 100 + i, nm, sm, 0); }
     dlg_head(d, L"Add a rule"); dlg_btn(d, 1, L"New empty rule");
     dlg_btn(d, 10, L"Template: images"); dlg_btn(d, 11, L"Template: videos"); dlg_btn(d, 12, L"Template: music"); dlg_btn(d, 13, L"Template: documents"); dlg_btn(d, 14, L"Template: archives and installers"); dlg_btn(d, 15, L"Template: screenshots"); dlg_btn(d, 16, L"Template: old downloads to Recycle Bin");
     dlg_head(d, L"Run"); dlg_btn(d, 2, L"Preview and run all rules that are on");
-    WCHAR rid[40], rn[100], rw[40]; int nf = 0, nd = 0; if (fr_last_run(rid, rn, rw, &nf, &nd)) { wfmt(b, 300, L"Last run: %ls  (%ls) - %d moved / copied, %d deleted", rn, rw, nf, nd); dlg_note(d, b); dlg_btn(d, 3, L"Undo the last run"); }
+    WCHAR rid[40], rn[100], rw[40]; int nf = 0, nd = 0; if (frl_last_run(rid, rn, rw, &nf, &nd)) { wfmt(b, 300, L"Last run: %ls  (%ls) - %d moved / copied, %d deleted", rn, rw, nf, nd); dlg_note(d, b); dlg_btn(d, 3, L"Undo the last run"); }
 }
-static int frm_act(Dlg *d, Row *r, int id) {
+static int frlm_act(Dlg *d, Row *r, int id) {
     (void)d; if (!r) return id;
-    if (id == 1) fr_edit(-1, -1); else if (id >= 10 && id <= 16) fr_edit(-1, id - 10); else if (id == 2) { if (!g_nfr) toast(L"Add a rule first"); else fr_preview_run(-1); }
-    else if (id == 3) fr_undo(); else if (id >= 100 && id < 100 + FR_MAX) { if (id - 100 < g_nfr) fr_edit(id - 100, -1); }
+    if (id == 1) frl_edit(-1, -1); else if (id >= 10 && id <= 16) frl_edit(-1, id - 10); else if (id == 2) { if (!g_nfrl) toast(L"Add a rule first"); else frl_preview_run(-1); }
+    else if (id == 3) frl_undo(); else if (id >= 100 && id < 100 + FRL_MAX) { if (id - 100 < g_nfrl) frl_edit(id - 100, -1); }
     return 0;
 }
 static void show_file_rules(void) {
-    fr_load(); Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rules"); d.w = px(700); d.h = px(740); d.build = frm_build; d.act = frm_act; dlg_foot(&d, 99, L"Close", 1); dlg_run(&d);
+    frl_load(); Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rules"); d.w = px(700); d.h = px(740); d.build = frlm_build; d.act = frlm_act; dlg_foot(&d, 99, L"Close", 1); dlg_run(&d);
 }
 /* right-click on Back / Forward: the folders visited in this tab */
 static int g_hist_start;
