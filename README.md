@@ -301,3 +301,12 @@ The default-settings backup you mentioned was not attached, so the defaults are 
 - **File rules** (Home tab, FilePipe style): rules with source folders, file types, name pattern, exclusions, size and age filters; Move / Copy / Delete (Recycle Bin); optional sub-folders with structure kept. Templates for images, videos, music, documents, archives, screenshots and old downloads. Every run starts with a preview of exactly which files will be touched, runs are logged (last 10), and the last run can be undone (move / copy). Rules are stored in `%APPDATA%\WinShell\file_rules.txt` (next to the config).
 - **Faster search**: basic-info directory listing, four parallel workers over the sub-folders, 140 ms typing delay (was 400 ms) and 60 ms result refresh while searching.
 - **List zoom slider** in the status bar (like Word / Excel): `-` / drag / `+` resizes only the file list - row height and icons in Details and Tiles, icon size in Icons view. The rest of the window is not scaled.
+
+## Update 4
+- **Three setup installers**: `WinShellFM_Setup_x86.exe` (32-bit program only), `WinShellFM_Setup_x64.exe` (64-bit program only) and `WinShellFM_Setup_x86_x64.exe` (both; the wizard picks the best one for the system or lets you choose). The window title and welcome page say which versions an installer carries.
+- **Command strip button styles** (Style & Look tab > *Button style*): big (icon above name), small (icon beside name), rows (three small buttons per column) or grid (icons only, two rows).
+- **Toolbar and status bar buttons**: right-click any command strip button > *Add to toolbar* (new docked button - the address box and search box move over - or replace the Up / Refresh / Menu / Open CMD / Settings / Theme button) or *Add to status bar*. Tools tab > *Toolbar buttons* / *Status bar buttons* lists every command. Right-click an added button to remove it or to put the standard button back.
+- **File & folder rules** now has its own entry in the navigation pane (and the Home strip). Batch rename is also in the File and Share strips.
+- **Batch rename**: up to 100000 items at once, fast clash detection, and *Show every file and folder in a separate window* (old name, new name, status).
+- **Open dialogs** (Open / Save / folder picker) show the real icons of files.
+- **Archives** open in a new tab when you double-click them (Settings > archives; off = same tab).

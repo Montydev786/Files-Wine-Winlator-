@@ -1,7 +1,9 @@
 1 ICON "app.ico"
 
-/* the x86 Setup (-DONLY_X86) carries only the 32-bit program; the x64 Setup carries both */
+/* three installers: -DONLY_X86 carries only the 32-bit program, -DONLY_X64 only the 64-bit one, no define = both (the wizard picks the best / lets you choose) */
+#ifndef ONLY_X64
 101 RCDATA "payload_x86.exe"
+#endif
 #ifndef ONLY_X86
 102 RCDATA "payload_x64.exe"
 #endif

@@ -161,7 +161,7 @@ static void show_page(int p) {
         heading(L"Welcome to the Files setup");
         label(L"This setup installs Files - a file manager for Wine and Winlator - like a normal Windows application:\n\n  -  the program is copied to the Program Files folder\n  -  a shortcut is added to the Start menu (Programs)\n  -  a shortcut is placed on the Wine desktop (you choose)\n  -  it can be removed later from the Programs list or with Uninstall.exe", 214, 68, 404, 150);
         if (g_upgrade) { wfmt(t, 1200, L"An earlier installation was found in:\n%ls\nIt will be updated; your settings are kept.", g_old_dir); label(t, 214, 228, 404, 50); }
-        wfmt(t, 1200, L"Version %ls   -   made and developed by Monty", APP_VERSION); label(t, 214, 292, 404, 22);
+        wfmt(t, 1200, L"Version %ls   -   includes: %ls   -   made by Monty", APP_VERSION, (g_has_x86 && g_has_x64) ? L"32-bit and 64-bit" : g_has_x64 ? L"64-bit" : L"32-bit"); label(t, 214, 292, 404, 22);
         label(L"Click Next to continue.", 214, 318, 404, 22); buttons(NULL, L"Next >", 0, 1, 1, NULL); break;
     case P_FOLDER: {
         heading(L"Where should Files be installed?");
@@ -308,7 +308,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmd, int show) {
     WNDCLASSEXW wc; memset(&wc, 0, sizeof wc); wc.cbSize = sizeof wc; wc.lpfnWndProc = wnd_proc; wc.hInstance = hi; wc.lpszClassName = L"WinShellFMSetup"; wc.hCursor = LoadCursorW(NULL, IDC_ARROW); wc.hbrBackground = NULL; wc.hIcon = LoadIconW(hi, MAKEINTRESOURCEW(1)); wc.hIconSm = wc.hIcon; RegisterClassExW(&wc);
     RECT r = { 0, 0, S(630), S(432) }; DWORD st = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN; AdjustWindowRectEx(&r, st, FALSE, 0); int ww = r.right - r.left, wh = r.bottom - r.top;
     RECT wa; SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0); int x = wa.left + (wa.right - wa.left - ww) / 2, y = wa.top + (wa.bottom - wa.top - wh) / 2; if (x < 0) x = 0; if (y < 0) y = 0;
-    WCHAR title[160]; wfmt(title, 160, g_uninst_mode ? L"Uninstall %ls" : L"%ls Setup", APP_TITLE);
+    WCHAR title[160]; { const WCHAR *vr = (g_has_x86 && g_has_x64) ? L"32-bit + 64-bit" : g_has_x64 ? L"64-bit" : L"32-bit"; if (g_uninst_mode) wfmt(title, 160, L"Uninstall %ls", APP_TITLE); else wfmt(title, 160, L"%ls Setup (%ls)", APP_TITLE, vr); }
     HWND w = CreateWindowExW(0, L"WinShellFMSetup", title, st, x, y, ww, wh, NULL, NULL, hi, NULL); if (!w) return 1; ShowWindow(w, show ? show : SW_SHOWNORMAL);
     show_page(g_stage2 ? U_WORK : g_uninst_mode ? U_CONFIRM : P_WELCOME); UpdateWindow(w);
     MSG msg; while (GetMessageW(&msg, NULL, 0, 0) > 0) { if (!IsDialogMessageW(w, &msg)) { TranslateMessage(&msg); DispatchMessageW(&msg); } }
