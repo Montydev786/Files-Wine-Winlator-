@@ -5,7 +5,7 @@ name: Build WinShellFM
 # (Actions tab > Build WinShellFM > Run workflow).
 
 on:
-#  push:
+  push:
     branches: ['**']
     tags: ['v*']
   pull_request:
