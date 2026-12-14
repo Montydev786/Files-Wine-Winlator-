@@ -5,7 +5,7 @@ name: Build WinShellFM
 # (Actions tab > Build WinShellFM > Run workflow).
 
 on:
-  push:
+#  push:
     branches: ['**']
     tags: ['v*']
   pull_request:
@@ -111,9 +111,9 @@ jobs:
           FLAGS="-std=gnu11 -w -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=implicit-function-declaration -municode -mwindows"
           LIBS="-lgdi32 -luser32 -lshell32 -lcomdlg32 -lcomctl32 -lole32 -luuid -lshlwapi -ladvapi32"
           RC=0
-          for PA in "i686-w64-mingw32 x86" "x86_64-w64-mingw32 x64"; do
-            set -- $PA; P="$1"; A="$2"; LOG="$OUTDIR/setup_$A.log"; EXE="$OUTDIR/WinShellFM_Setup_$A.exe"; : > "$LOG"
-            XD=""; [ "$A" = x86 ] && XD="-DONLY_X86"   # the x86 Setup contains only the x86 program
+          # three installers: x86 (32-bit program only), x64 (64-bit program only) and x86_x64 (both; the wizard picks the best or lets you choose)
+          for PA in "i686-w64-mingw32 x86 -DONLY_X86" "x86_64-w64-mingw32 x64 -DONLY_X64" "x86_64-w64-mingw32 x86_x64 -DBOTH"; do
+            set -- $PA; P="$1"; A="$2"; XD="$3"; LOG="$OUTDIR/setup_$A.log"; EXE="$OUTDIR/WinShellFM_Setup_$A.exe"; : > "$LOG"
             "$P-windres" $XD setup.rc -O coff -o "setup_$A.o" 2>&1 | tee -a "$LOG"
             if [ ! -s "setup_$A.o" ]; then echo "::error::Setup $A: resources failed to compile" | tee -a "$LOG"; RC=1; continue; fi
             if "$P-gcc" -O2 -static -s $FLAGS setup.c "setup_$A.o" -o "$EXE" $LIBS 2>&1 | tee -a "$LOG" && [ -s "$EXE" ]; then
@@ -130,8 +130,8 @@ jobs:
         run: |
           cd out
           FAIL=0
-          for N in WinShellFM_x86 WinShellFM_x64 WinShellFM_Setup_x86 WinShellFM_Setup_x64; do
-            A=${N##*_}; EXE="$N.exe"
+          for N in WinShellFM_x86 WinShellFM_x64 WinShellFM_Setup_x86 WinShellFM_Setup_x64 WinShellFM_Setup_x86_x64; do
+            A=${N##*_}; case "$N" in *Setup_x86_x64) A=x64;; esac; EXE="$N.exe"
             if [ ! -f "$EXE" ]; then case "$N" in *Setup*) echo "::warning::$EXE was not built"; continue;; *) echo "::error::$EXE missing"; FAIL=1; continue;; esac; fi
             P=i686-w64-mingw32; [ "$A" = x64 ] && P=x86_64-w64-mingw32
             echo "---- $EXE ($(stat -c %s "$EXE") bytes)"
@@ -206,10 +206,12 @@ jobs:
             out/WinShellFM_x64.exe
             out/WinShellFM_Setup_x86.exe
             out/WinShellFM_Setup_x64.exe
+            out/WinShellFM_Setup_x86_x64.exe
             out/build_x86.log
             out/build_x64.log
             out/setup_x86.log
             out/setup_x64.log
+            out/setup_x86_x64.log
             out/wine_x64.log
             out/wine_setup.log
 
@@ -222,3 +224,4 @@ jobs:
             out/WinShellFM_x64.exe
             out/WinShellFM_Setup_x86.exe
             out/WinShellFM_Setup_x64.exe
+            out/WinShellFM_Setup_x86_x64.exe
