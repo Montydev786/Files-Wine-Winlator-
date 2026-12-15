@@ -310,3 +310,24 @@ The default-settings backup you mentioned was not attached, so the defaults are 
 - **Batch rename**: up to 100000 items at once, fast clash detection, and *Show every file and folder in a separate window* (old name, new name, status).
 - **Open dialogs** (Open / Save / folder picker) show the real icons of files.
 - **Archives** open in a new tab when you double-click them (Settings > archives; off = same tab).
+
+## Update 5
+- **File & folder rules** are now separate `.wr` files, one per rule, saved in the backups folder (`D:\Games\Backups` by default, the same folder as game / Winlator backups). Double-click a `.wr` file to edit that rule. Rules from the old `file_rules.txt` are imported automatically the first time. New icon: a clipboard with a check mark (navigation pane, Home strip, and `.wr` files in lists).
+- **Archives**: *Browse archive* and double-click now open the archive as a folder in a **new tab**. The archive is checked first - if it cannot be read (7z / rar need 7-Zip or WinRAR) you get a message instead of an empty tab.
+- **Stability**: over-long paths are skipped instead of being cut short (file rules, batch rename); command strip buttons are capped to the strip size; the existing crash guard (restart in safe mode) is unchanged.
+
+## Update 6
+- **Change history with undo**: batch renames, file-rule runs and game-save (.gs) restores are logged in `D:\Games\Backups\logs\` (one log per run) and can be undone from the **History** button (batch rename window, File & folder rules, Games strip tab, Home strip *Change history*). Logs are kept for 30 days (Settings: *Keep the change history for ... days*). Files replaced by a restore, and files deleted by a rule, go to the app's Recycle Bin first, so undo can bring them back.
+- **File & folder rules section** (navigation pane): lists the `.wr` rules like the Games section, with its own strip tab (Rules, Add rule, Open, Run, Run all, Templates, History, Rules folder). Opening a rule - or a `.wr` file anywhere - pops up a window with *Run*, *Edit rule*, *History*, *Cancel*.
+- **Automatic runs**: each rule can run every N minutes (presets 10 min / 1 h / 6 h / 10 h or custom), when the app starts, or every day at a set time. Automatic runs happen while the app is running, do not ask first, and are logged and undoable.
+- **Toolbar / status bar lists** now include the standard buttons (back, forward, up, refresh, theme, Open CMD, settings, menu; zoom slider, view buttons) so they can be removed or brought back.
+- **Command strips**: *Add a command to this tab...* (right-click the strip or a strip button, or Tools tab > *Strip buttons*) adds any command, including the right-click menu commands, to the open tab.
+
+## Update 7 - FileAngel
+- **Renamed to FileAngel** (window, setup, shortcuts, `FileAngel.exe`, `FileAngel_Setup_*.exe`). Settings from the old name are moved over automatically.
+- **Installers**: `FileAngel_Setup_x86.exe` (32-bit only), `FileAngel_Setup_x64.exe` (64-bit only), `FileAngel_Setup_x86_x64.exe` (both; built as a 32-bit exe so it starts on 32-bit and 64-bit Windows and installs the right program).
+- **Winlator file manager**: tick *Use FileAngel as the Winlator file manager* in Setup (or use the buttons in Settings > General) to replace `C:\Windows\wfm.exe`. The original is kept as `wfm_original.exe` and comes back on uninstall / *Restore the original wfm.exe*. Needs write access to `C:\Windows`. Silent setup: `/WFM`.
+- **Game save restore**: every file a restore replaces is moved into one Recycle Bin folder named `<game> <date time>` (same folder structure inside), then the .gs files are copied in. History can put them back with one click.
+- **Lock (.wel)**: File tab / right-click > *Lock with password (.wel)*: AES-256 (CTR) + HMAC-SHA256, key from PBKDF2-SHA256 (100000 rounds). Optional security questions let you unlock if you forget the password (answers are never stored). Open a `.wel` file (or *Unlock*) to restore the files / folders next to it. Wrong password and damaged files are detected.
+- **File rules**: each rule can have a text note and its own icon / picture (shown on its `.wr` file and in the rule window). The rules now have their own strip tab *File rules*.
+- **Tabs** are restored on start (on by default, Settings > General) and also saved every minute and at Windows shutdown. Timers run at 1 ms resolution for smoother scrolling and animation.

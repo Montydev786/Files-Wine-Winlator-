@@ -3966,7 +3966,7 @@ typedef struct {
     int pv_embed, show_hidden, show_preview, asc, restore_session, style_dark, style_fonts, search_subfolders;
     int autostart_enabled, run_at_login, thumbnails;
     WCHAR doc_font[64], search_ext[64];
-    int show_tree, checkboxes, thumb_img, thumb_vid, thumb_gfx, drag_drop, rubber, admin_menu, video_mode, pv_zoom, ribbon_open, ribbon_tab, auto_class, about_day, show_counts, nav_col, zebra_on, nav_collapsed, anim, rb_style;
+    int show_tree, checkboxes, thumb_img, thumb_vid, thumb_gfx, drag_drop, rubber, admin_menu, video_mode, pv_zoom, ribbon_open, ribbon_tab, auto_class, about_day, show_counts, nav_col, zebra_on, nav_collapsed, anim, rb_style, log_days, tb_hide, sb_hide;
     int pvsz0, pvsz1, pvsz2, pvsz3, pvsz4, pvsz5, pvsz6, pvsz7;
     SL free_rects, view_locks, quick, favorites, pins, recent_folders, recent_files, session_tabs, pinned_tabs, autostart_apps;
     SL doc_fonts, search_hist, search_pins, folder_colors, icon_map, assoc;
@@ -4006,7 +4006,7 @@ static const Field CFG_FIELDS[] = {
     FLD_S("doc_font", doc_font), FLD_S("search_ext", search_ext), FLD_B("show_tree", show_tree), FLD_B("checkboxes", checkboxes),
     FLD_B("thumb_img", thumb_img), FLD_B("thumb_vid", thumb_vid), FLD_B("thumb_gfx", thumb_gfx), FLD_B("drag_drop", drag_drop),
     FLD_B("rubber", rubber), FLD_B("admin_menu", admin_menu), FLD_I("video_mode", video_mode), FLD_I("pv_zoom", pv_zoom),
-    FLD_B("ribbon_open", ribbon_open), FLD_I("ribbon_tab", ribbon_tab), FLD_B("auto_class", auto_class), FLD_I("about_day", about_day), FLD_I("nav_col", nav_col), FLD_B("zebra_on", zebra_on), FLD_B("nav_collapsed", nav_collapsed), FLD_B("anim", anim), FLD_I("rb_style", rb_style),
+    FLD_B("ribbon_open", ribbon_open), FLD_I("ribbon_tab", ribbon_tab), FLD_B("auto_class", auto_class), FLD_I("about_day", about_day), FLD_I("nav_col", nav_col), FLD_B("zebra_on", zebra_on), FLD_B("nav_collapsed", nav_collapsed), FLD_B("anim", anim), FLD_I("rb_style", rb_style), FLD_I("log_days", log_days), FLD_I("tb_hide", tb_hide), FLD_I("sb_hide", sb_hide),
     FLD_B("show_counts", show_counts), FLD_I("pvsz_text", pvsz0), FLD_I("pvsz_image", pvsz1), FLD_I("pvsz_video", pvsz2), FLD_I("pvsz_pdf", pvsz3),
     FLD_I("pvsz_word", pvsz4), FLD_I("pvsz_excel", pvsz5), FLD_I("pvsz_ppt", pvsz6), FLD_I("pvsz_archive", pvsz7),
     FLD_B("always_tabs", always_tabs), FLD_B("pv_same", pv_same), FLD_I("pv_types", pv_types), FLD_I("grid_gap", grid_gap), FLD_I("grid_pad", grid_pad), FLD_B("list_drag", list_drag), FLD_B("arc_browse", arc_browse), FLD_B("arc_newtab", arc_newtab), FLD_I("max_jobs", max_jobs), FLD_I("video_engine", video_engine), FLD_B("vid_flip", vid_flip), FLD_L("btn_tints", btn_tints), FLD_L("rb_cust", rb_cust),
@@ -4038,10 +4038,10 @@ static void cfg_defaults(void) {
     C.pv_embed = 1; C.restore_session = 1; scpy(C.os_style, 16, L"win10"); C.style_fonts = 1; C.search_subfolders = 0;
     C.search_limit = 20000; C.thumbnails = 0; scpy(C.sort_dirs, 8, L"first");
     C.checkboxes = 1; C.thumb_img = 1; C.thumb_vid = 1; C.thumb_gfx = 1; C.drag_drop = 1; C.rubber = 1; C.admin_menu = 1;
-    C.video_mode = 0; C.pv_zoom = 100; C.ribbon_open = 1; C.ribbon_tab = 1; C.auto_class = 1; C.show_counts = 0; C.nav_col = 2; C.zebra_on = 1; C.anim = 1;   /* Recent starts collapsed (bit 1) */
+    C.video_mode = 0; C.pv_zoom = 100; C.ribbon_open = 1; C.ribbon_tab = 1; C.auto_class = 1; C.show_counts = 0; C.nav_col = 2; C.zebra_on = 1; C.anim = 1; C.log_days = 30;   /* Recent starts collapsed (bit 1) */
     C.always_tabs = 1; C.pv_same = 1; C.pv_types = 0x7FFF; C.grid_gap = 10; C.grid_pad = 12; C.arc_newtab = 1; C.list_drag = 0; C.arc_browse = 0; C.max_jobs = 4; C.video_engine = 0; C.vid_flip = 0;
     C.pvsz0 = C.pvsz1 = C.pvsz2 = C.pvsz3 = C.pvsz4 = C.pvsz5 = C.pvsz6 = C.pvsz7 = 0;   /* every preview type starts at the minimum width */
-    scpy(C.band_ord, 8, L"SNT"); scpy(C.rib_ord, 16, L"0123456789"); C.gs_confirm = 1; C.lazy_icons = 1; C.use_7z = 1; C.use_7fm = 1; C.auto_scan = 1; C.arc_dialogs = 1; C.menu_icons = 1; C.gs_auto = 1; scpy(C.gs_dir, MAX_PATH, L"D:\\Games\\Backups\\"); C.confirm_ops = 1; C.recycle = 1; C.dbl_up = 1; C.drag_margin = 48; C.ext_icons = 1; C.pc_tiles = 1; C.pv_limit_mb = 40; scpy(C.apps_title, 32, L"Computer");
+    scpy(C.band_ord, 8, L"SNT"); scpy(C.rib_ord, 16, L"0123456789:"); C.gs_confirm = 1; C.lazy_icons = 1; C.use_7z = 1; C.use_7fm = 1; C.auto_scan = 1; C.arc_dialogs = 1; C.menu_icons = 1; C.gs_auto = 1; scpy(C.gs_dir, MAX_PATH, L"D:\\Games\\Backups\\"); C.confirm_ops = 1; C.recycle = 1; C.dbl_up = 1; C.drag_margin = 48; C.ext_icons = 1; C.pc_tiles = 1; C.pv_limit_mb = 40; scpy(C.apps_title, 32, L"Computer");
     C.list_zoom = 100; C.fstrip_on = 2;
     /* the supplied default settings (look, view, ribbon layout, tools); personal lists such as recent files, games or shortcuts are not part of them */
     scpy(C.theme, 16, L"amoled"); scpy(C.os_style, 16, L"zorin"); C.style_dark = 1; C.show_hidden = 1; scpy(C.view, 16, L"icons"); C.icon_size = 64; C.checkboxes = 0; C.show_tree = 0; C.pane_mode = 3; C.max_jobs = 3; C.nav_w_user = 303;
@@ -4213,7 +4213,8 @@ static void cfg_save(void) {
 static void cfg_init_paths(void) {
     WCHAR pd[MAX_PATH];
     if (!GetEnvironmentVariableW(L"PROGRAMDATA", pd, MAX_PATH)) lstrcpyW(pd, L"C:\\ProgramData");
-    wfmt(CONFIG_DIR, MAX_PATH, L"%ls\\WinShell", pd);
+    wfmt(CONFIG_DIR, MAX_PATH, L"%ls\\FileAngel", pd);
+    { WCHAR old[MAX_PATH]; wfmt(old, MAX_PATH, L"%ls\\WinShell", pd); if (GetFileAttributesW(CONFIG_DIR) == INVALID_FILE_ATTRIBUTES && GetFileAttributesW(old) != INVALID_FILE_ATTRIBUTES) MoveFileW(old, CONFIG_DIR); }   /* settings of the older name come along */
     wfmt(CONFIG_PATH, MAX_PATH, L"%ls\\fm_config.json", CONFIG_DIR);
 }
 static void cfg_load(void) {
@@ -4373,7 +4374,7 @@ static void cfg_validate(void) {
     if (C.window_h < 420) C.window_h = 720;
     if (C.pv_zoom < 25 || C.pv_zoom > 400) C.pv_zoom = 100;
     if (C.video_mode < 0 || C.video_mode > 2) C.video_mode = 0; if (C.video_engine < 0 || C.video_engine > 2) C.video_engine = 0;
-    if (C.ribbon_tab < 0 || C.ribbon_tab > 9) C.ribbon_tab = 1;
+    if (C.ribbon_tab < 0 || C.ribbon_tab > 10) C.ribbon_tab = 1;
     int *pz[8] = { &C.pvsz0, &C.pvsz1, &C.pvsz2, &C.pvsz3, &C.pvsz4, &C.pvsz5, &C.pvsz6, &C.pvsz7 };
     for (int i = 0; i < 8; i++) if (*pz[i] < 0 || *pz[i] > 3) *pz[i] = 1;
     if (ON_WINE && !wcscmp(C.theme, L"light")) { fm_log("Migrating light->dark on Wine"); scpy(C.theme, 16, L"dark"); }
@@ -4625,6 +4626,9 @@ static void paint_folder(HDC dc, int x, int y, int s, u32 col) {   /* modern fol
 static void paint_glyph(HDC dc, int kind, int x, int y, int s, COLORREF c) {
     HBRUSH b; RECT r;
     switch (kind) {
+    case 12: { RECT bd = { x + 2, y + s / 2, x + s - 2, y + s - 1 }; fill4(dc, bd.left, bd.top, bd.right, bd.bottom, c); RECT sh = { x + 4, y + 1, x + s - 4, y + s / 2 + 1 }; framer(dc, &sh, c); break; }   /* lock */
+    case 11: { RECT rr = { x + 2, y + 2, x + s - 2, y + s - 1 }; framer(dc, &rr, c); fill4(dc, x + s / 2 - 3, y, x + s / 2 + 3, y + 4, c);   /* rules: clipboard with a check mark */
+              linec(dc, x + 5, y + s / 2 + 2, x + s / 2 - 1, y + s - 5, c, 2); linec(dc, x + s / 2 - 1, y + s - 5, x + s - 5, y + s / 2 - 1, c, 2); break; }
     case 10: { POINT fp[6] = { { x + 1, y + 2 }, { x + s - 1, y + 2 }, { x + s / 2 + 2, y + s / 2 }, { x + s / 2 + 2, y + s - 2 }, { x + s / 2 - 2, y + s - 2 }, { x + s / 2 - 2, y + s / 2 } }; poly(dc, fp, 6, c); break; }   /* rules (funnel) */
     case 1: { POINT p[5] = { { x + s / 2, y + 1 }, { x + s - 1, y + s / 2 }, { x + s - 3, y + s / 2 }, { x + s - 3, y + s - 2 }, { x + 3, y + s - 2 } };
               POINT q[3] = { { x + 1, y + s / 2 }, { x + s / 2, y + 1 }, { x + 3, y + s / 2 } }; (void)q; poly(dc, p, 5, c);
@@ -4668,6 +4672,13 @@ static void paint_glyph(HDC dc, int kind, int x, int y, int s, COLORREF c) {
 #define TIMER_NAV 2
 #define TIMER_SEARCH 3
 #define TIMER_ANIM 8
+enum { HK_RENAME = 1, HK_RULE = 2, HK_GAME = 3 };   /* what a history entry came from */
+static void hlog_begin(int src, const WCHAR *title); static void hlog_add(int kind, const WCHAR *a, const WCHAR *b); static void hlog_end(void); static void hlog_replace_file(const WCHAR *dest); static void show_history(int filter);
+static int wfm_is_ours(void); static void wfm_install(void); static void wfm_restore(void);
+static const WCHAR *frl_icon_of(const WCHAR *file);
+static void frl_popup(int idx);   /* ui below */
+static int g_pop_idx, g_frl_busy; static void frl_open_file(const WCHAR *path);
+static int g_input_pw;   /* the next fm_input box hides what is typed (passwords) */
 static int g_nav_anim, g_navw_cur;   /* navigation pane slide animation */
 static RECT g_tbx[8], g_sbx[12]; static int g_ntbx, g_nsbx;   /* added (docked) toolbar buttons and status-bar buttons */
 #define FM_CLASS L"WinShellFM.Window"
@@ -4888,11 +4899,13 @@ static void read_apps(Tab *t) {
 static int av_is(const WCHAR *p); static int av_split(const WCHAR *p, WCHAR *arc, WCHAR *inner); static void av_read(Tab *t); static void av_open_item(Item *it); static int av_prepare_preview(const Item *it, Item *out); static void av_up(void); static void av_enter(const WCHAR *archive);
 static WCHAR g_av_open_after[MAX_PATH]; static int arc_kind_of(const WCHAR *p);
 #define AV_BLOCK() do { if (av_is(curtab()->path)) { toast(L"Archives are read-only here - use Extract, Copy to or Move to (right-click)"); return; } } while (0)
+static void read_rules(Tab *t);
 static void read_special(Tab *t) {
     WCHAR h[MAX_PATH], p[MAX_PATH]; home_dir(h);
     if (av_is(t->path)) { av_read(t); return; }
     if (!wcscmp(t->path, L"::apps")) { read_apps(t); return; }
     if (!wcscmp(t->path, L"::games")) { read_games(t); return; }
+    if (!wcscmp(t->path, L"::rules")) { read_rules(t); return; }
     if (!wcscmp(t->path, L"::winlator")) { read_wlbs(t); return; }
     if (!wcscmp(t->path, L"::trash")) {
         WCHAR pat[MAX_PATH]; const WCHAR *td = trash_dir(); path_join(pat, MAX_PATH, td, L"*"); WIN32_FIND_DATAW fd; HANDLE f = FindFirstFileW(pat, &fd); if (f == INVALID_HANDLE_VALUE) return;
@@ -5033,14 +5046,14 @@ static void reload(int keep) {
 }
 static void set_title(void) {
     Tab *t = curtab(); WCHAR ti[MAX_PATH + 32];
-    const WCHAR *n = !t->path[0] ? L"This PC" : !wcscmp(t->path, L"::apps") ? (C.apps_title[0] ? C.apps_title : L"Computer") : !wcscmp(t->path, L"::trash") ? L"Recycle Bin" : !wcscmp(t->path, L"::games") ? L"Games" : !wcscmp(t->path, L"::winlator") ? L"Winlator Backup" : !wcscmp(t->path, L"::quick") ? cur_style()->sec[0] : !wcscmp(t->path, L"::recent") ? cur_style()->sec[1]
+    const WCHAR *n = !t->path[0] ? L"This PC" : !wcscmp(t->path, L"::apps") ? (C.apps_title[0] ? C.apps_title : L"Computer") : !wcscmp(t->path, L"::trash") ? L"Recycle Bin" : !wcscmp(t->path, L"::rules") ? L"File & folder rules" : !wcscmp(t->path, L"::games") ? L"Games" : !wcscmp(t->path, L"::winlator") ? L"Winlator Backup" : !wcscmp(t->path, L"::quick") ? cur_style()->sec[0] : !wcscmp(t->path, L"::recent") ? cur_style()->sec[1]
                    : !wcscmp(t->path, L"::fav") ? cur_style()->sec[2] : (base_name(t->path)[0] ? base_name(t->path) : t->path);
     wfmt(ti, MAX_PATH + 32, L"%ls - %ls", n, cur_style()->label); SetWindowTextW(S.hwnd, ti); scpy(S.title, MAX_PATH + 64, ti); redraw();
 }
 static void set_search_text(const WCHAR *s) { S.noevent++; SetWindowTextW(S.e_search, s); S.noevent--; }
 static void show_file_rules(void);
 static void navigate(const WCHAR *path, int push) {
-    if (path && !wcscmp(path, L"::rules")) { show_file_rules(); return; }
+    if (path && !wcscmp(path, L"::rules")) { C.ribbon_tab = 10; C.ribbon_open = 1; }
     WCHAR p[MAX_PATH]; scpy(p, MAX_PATH, path); Tab *t = curtab();
     if (p[0] && !is_special(p)) { norm_path(p); if (!dir_exists(p)) { toast(L"Folder not found"); return; } }
     cancel_search(); t->filter[0] = 0; set_search_text(L""); scpy(t->path, MAX_PATH, p);
@@ -5407,13 +5420,18 @@ static void open_file_path(const WCHAR *path) {   /* open a real file: your "ope
     if ((INT_PTR)r <= 32) toast(L"No program is associated with this file - use Open with...");
 }
 static void av_new_tab(const WCHAR *archive);
+static void frl_open_file(const WCHAR *path);
+static void wel_unlock_ui(const WCHAR *file);
 static void open_item(Item *it) {
     if (!it) return;
     if (av_is(curtab()->path)) { av_open_item(it); return; }
+    if (!wcscmp(curtab()->path, L"::rules")) { frl_popup(it->ord); return; }
     if (C.arc_browse && !it->dir && it->kind != 1 && arc_kind_of(it->path) != ARC_NONE && !ext_in(it->path, L".docx.xlsx.pptx.odt.epub.gs.wcb.fmb.apk.jar.")) { if (C.arc_newtab) av_new_tab(it->path); else av_enter(it->path); return; }
     if (!wcscmp(curtab()->path, L"::games")) { if (it->ord >= 1000) gs_open(it->path); else game_open_idx(it->ord); return; }
     if (!wcscmp(curtab()->path, L"::winlator")) { wlb_open_idx(it->ord); return; }
     if (it->dir) { navigate(it->path, 1); return; }
+    if (ext_in(it->path, L".wel.")) { wel_unlock_ui(it->path); return; }
+    if (ext_in(it->path, L".wr.")) { frl_open_file(it->path); return; }
     if (ext_in(it->path, L".gs.wcb.fmb.")) { pkg_open(it->path); return; }
     sl_front(&C.recent_files, it->path, 20);
     WCHAR dir[MAX_PATH]; parent_of(it->path, dir);
@@ -5665,7 +5683,8 @@ static void dlg_head(Dlg *d, const WCHAR *t) { dlg_row(d, R_HEAD, 0, t); }
 static void dlg_note(Dlg *d, const WCHAR *t) { dlg_row(d, R_NOTE, 0, t); }
 static void dlg_check(Dlg *d, int id, const WCHAR *t, int *v) { dlg_row(d, R_CHECK, id, t)->iv = v; }
 static void dlg_tick(Dlg *d, int id, const WCHAR *t, int *v) { Row *r = dlg_row(d, R_CHECK, id, t); r->iv = v; r->sel = 1; }   /* a tick box (lists of options); dlg_check is an on/off toggle */
-static Row *dlg_text(Dlg *d, int id, const WCHAR *t, WCHAR *buf, int cap) { Row *r = dlg_row(d, R_TEXT, id, t); r->tb = buf; r->tcap = cap; return r; }   /* a text box: click to type */
+static Row *dlg_text(Dlg *d, int id, const WCHAR *t, WCHAR *buf, int cap) { Row *r = dlg_row(d, R_TEXT, id, t); r->tb = buf; r->tcap = cap; return r; }
+static Row *dlg_pass(Dlg *d, int id, const WCHAR *t, WCHAR *buf, int cap) { Row *r = dlg_text(d, id, t, buf, cap); r->st = 1; return r; }   /* a password box: shown as dots */   /* a text box: click to type */
 static int seg_ok(const Row *r) { if (r->nopts < 2 || r->nopts > 4) return 0; int n = 0; for (int i = 0; i < r->nopts; i++) n += lstrlenW(r->opts[i]); return n <= 40; }
 static void dlg_choice(Dlg *d, int id, const WCHAR *t, int *v, const WCHAR *const *opts, int n) { Row *r = dlg_row(d, R_CHOICE, id, t); r->iv = v; r->opts = opts; r->nopts = n; }
 static void dlg_spin(Dlg *d, int id, const WCHAR *t, int *v, int mn, int mx, int st, const WCHAR *unit) { Row *r = dlg_row(d, R_SPIN, id, t); r->iv = v; r->mn = mn; r->mx = mx; r->st = st; if (unit) scpy(r->sub, 300, unit); }
@@ -5753,7 +5772,7 @@ static void dlg_paint(Dlg *d, HDC dc) {
             break; }
         case R_TEXT: { if (hot) rrect(dc, &q, p->hover, p->hover, rad, 0); RECT t = { q.left + px(8), q.top, q.left + (q.right - q.left) * 4 / 10, q.bottom }; textr(dc, r->text, &t, TL, fg);
             RECT b = { q.left + (q.right - q.left) * 4 / 10, q.top + px(4), q.right - px(4), q.bottom - px(4) }; rrect(dc, &b, p->input, hot ? p->accent : p->input_border, rad, 1);
-            RECT t2 = { b.left + px(10), b.top, b.right - px(8), b.bottom }; if (r->tb && r->tb[0]) textr(dc, r->tb, &t2, TL, p->text); else textr(dc, L"Click to type...", &t2, TL, p->dim); break; }
+            RECT t2 = { b.left + px(10), b.top, b.right - px(8), b.bottom }; if (r->tb && r->tb[0]) { if (r->st == 1) { WCHAR dots[48]; int dn = lstrlenW(r->tb); if (dn > 40) dn = 40; for (int k = 0; k < dn; k++) dots[k] = 0x2022; dots[dn] = 0; textr(dc, dots, &t2, TL, p->text); } else textr(dc, r->tb, &t2, TL, p->text); } else textr(dc, L"Click to type...", &t2, TL, p->dim); break; }
         case R_CHOICE: { if (hot) rrect(dc, &q, p->hover, p->hover, rad, 0); RECT t = { q.left + px(8), q.top, q.left + (q.right - q.left) * 5 / 10, q.bottom }; textr(dc, r->text, &t, TL, fg);
             if (seg_ok(r)) { RECT b = { q.left + (q.right - q.left) * 5 / 10, q.top + px(4), q.right - px(4), q.bottom - px(4) }; rrect(dc, &b, p->input, p->input_border, rad, 1); int n = r->nopts, sw = (b.right - b.left) / n, cur = r->iv ? *r->iv : 0;   /* segmented toggle group */
                 for (int k = 0; k < n; k++) { RECT sgm = { b.left + k * sw + 2, b.top + 2, k == n - 1 ? b.right - 2 : b.left + (k + 1) * sw - 1, b.bottom - 2 }; if (k == cur) rrect(dc, &sgm, p->accent, p->accent, rad, 0); textr(dc, r->opts[k], &sgm, TC, k == cur ? contrast(p->accent) : p->text); } break; }
@@ -5815,7 +5834,7 @@ static void dlg_click(Dlg *d, int x, int y) {
     int i = dlg_hit_row(d, x, y); if (i < 0) return; Row *r = &d->rows[i]; if (!r->enabled) return; RECT q = d->rrc[i];
     switch (r->type) {
     case R_CHECK: *r->iv = !*r->iv; dlg_do_act(d, r, r->id); break;
-    case R_TEXT: if (r->tb) { WCHAR tmp[300]; scpy(tmp, 300, r->tb); if (fm_input(r->text, L"Type the text (leave empty to clear)", tmp, r->tcap < 300 ? r->tcap : 300)) { scpy(r->tb, r->tcap, tmp); dlg_do_act(d, r, r->id); } } break;
+    case R_TEXT: if (r->tb) { WCHAR tmp[300]; scpy(tmp, 300, r->tb); g_input_pw = r->st == 1; if (fm_input(r->text, L"Type the text (leave empty to clear)", tmp, r->tcap < 300 ? r->tcap : 300)) { scpy(r->tb, r->tcap, tmp); dlg_do_act(d, r, r->id); } } break;
     case R_CHOICE: if (seg_ok(r)) { int bl = q.left + (q.right - q.left) * 5 / 10, br = q.right - px(4); if (x >= bl && x < br) { int k = (x - bl) * r->nopts / (br - bl); if (k >= 0 && k < r->nopts) { *r->iv = k; dlg_do_act(d, r, r->id); } } break; } { PMenu *m = pm_new(); for (int k = 0; k < r->nopts; k++) pm_radio(m, 1000 + k, r->opts[k], k == *r->iv, 1);
         POINT pt = { q.left + (q.right - q.left) * 5 / 10, q.bottom }; ClientToScreen(d->hw, &pt); int c = pm_track(m, pt.x, pt.y); pm_free(m); if (c >= 1000) { *r->iv = c - 1000; dlg_do_act(d, r, r->id); } break; }
     case R_SPIN: { int bw = px(34); int m2l = q.right - px(4) - bw, m1r = q.right - px(4) - bw - px(70);
@@ -5910,7 +5929,8 @@ static int fm_input(const WCHAR *title, const WCHAR *prompt, WCHAR *buf, int cap
     HWND owner = g_dlg_top ? g_dlg_top : S.hwnd; RECT or_; GetWindowRect(owner, &or_); int w = px(440), h = px(170); int x = (or_.left + or_.right - w) / 2, y = (or_.top + or_.bottom - h) / 2; if (x < 0) x = 0; if (y < 0) y = 0;
     HWND hw = CreateWindowExW(WS_EX_TOPMOST | WS_EX_DLGMODALFRAME, L"WinShellFM.InBox", title, WS_POPUP | WS_CAPTION | WS_SYSMENU, x, y, w, h, owner, NULL, GetModuleHandleW(NULL), NULL); if (!hw) return 0;
     HFONT f = S.font ? S.font : (HFONT)GetStockObject(DEFAULT_GUI_FONT); HWND st = CreateWindowExW(0, L"STATIC", prompt, WS_CHILD | WS_VISIBLE, px(14), px(14), w - px(40), px(24), hw, NULL, NULL, NULL);
-    HWND ed = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", buf, WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, px(14), px(42), w - px(44), px(26), hw, NULL, NULL, NULL);
+    DWORD pwst = g_input_pw ? ES_PASSWORD : 0; g_input_pw = 0;
+    HWND ed = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", buf, WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL | pwst, px(14), px(42), w - px(44), px(26), hw, NULL, NULL, NULL);
     HWND ok = CreateWindowExW(0, L"BUTTON", L"OK", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, w - px(240), px(84), px(100), px(30), hw, (HMENU)(INT_PTR)IDOK, NULL, NULL);
     HWND ca = CreateWindowExW(0, L"BUTTON", L"Cancel", WS_CHILD | WS_VISIBLE | WS_TABSTOP, w - px(130), px(84), px(100), px(30), hw, (HMENU)(INT_PTR)IDCANCEL, NULL, NULL);
     SendMessageW(st, WM_SETFONT, (WPARAM)f, TRUE); SendMessageW(ed, WM_SETFONT, (WPARAM)f, TRUE); SendMessageW(ok, WM_SETFONT, (WPARAM)f, TRUE); SendMessageW(ca, WM_SETFONT, (WPARAM)f, TRUE);
@@ -6094,7 +6114,8 @@ enum {
     CMD_B12 = 5700, CMD_NAV_ICON_PICK, CMD_NAV_ICON_TINT, CMD_NAV_ICON_RESET, CMD_TAB_PANE, CMD_TAB_PANE_OFF, CMD_PANE_COPY, CMD_PANE_MOVE, CMD_PANE_LAYOUT, CMD_PANE_CLOSEALL, CMD_PANE_SWAP, CMD_ARC_NEWTAB, CMD_ARC_TAB_EXTRACT, CMD_ARC_TAB_COPY, CMD_ARC_TAB_MOVE, CMD_FD_TOGGLE,
     CMD_PANE_CUR, CMD_PANE_MODE0, CMD_PANE_MODE1, CMD_PANE_MODE2, CMD_PANE_MODE3, CMD_PANE_TGT0, CMD_PANE_TGT1, CMD_PANE_TGT2, CMD_PANE_TGT3, CMD_PANE_COPYTO, CMD_PANE_MOVETO, CMD_PANE_NEXT,
     CMD_ZEBRA, CMD_NAVCOL, CMD_BATCHREN, CMD_ANIM, CMD_FILERULES, CMD_HISTGO0 = 5800,   /* 64 ids: recently visited folders (back / forward right-click menu) */
-    CMD_RBSTYLE0 = 5870, CMD_RBSTYLE1, CMD_RBSTYLE2, CMD_RBSTYLE3, CMD_RBSTYLE, CMD_PICKTB, CMD_PICKSB
+    CMD_RBSTYLE0 = 5870, CMD_RBSTYLE1, CMD_RBSTYLE2, CMD_RBSTYLE3, CMD_RBSTYLE, CMD_PICKTB, CMD_PICKSB,
+    CMD_RULE_ADD, CMD_RULE_OPEN, CMD_RULE_RUN, CMD_RULE_RUNALL, CMD_RULE_TPL, CMD_RULE_FOLDER, CMD_HIST_ALL, CMD_HIST_RULE, CMD_HIST_GAME, CMD_HIST_REN, CMD_PICKTAB, CMD_LOCK, CMD_UNLOCK
 };
 static int g_tab_ctx = 0, g_safe = 0, g_force_big = 0;
 
@@ -8392,14 +8413,14 @@ static void pv_open_full(void) {
 /* LAYOUT                                                                     */
 /* ========================================================================== */
 typedef struct {
-    RECT caption, capbtn[3], ribtabs, ribtab[10], ribcol, strip, navbar, tabs, nav, content, preview, split, status, hdr, body, sb;
+    RECT caption, capbtn[3], ribtabs, ribtab[11], ribcol, strip, navbar, tabs, nav, content, preview, split, status, hdr, body, sb;
     RECT back, fwd, up, refresh, menu, addr, search, sub, sdrop, osb, cmdb, setb, views[3]; int capkind, has_strip;
 } Lay;
 static Lay LY;
 static int g_nav_dirty = 1, g_maxed;
 static RECT g_tabr[FM_MAXTABS], g_tabplus, g_rb[64]; static int g_rb_id[64], g_nrb, g_strip_off;
-static const WCHAR *RIB_TABS[10] = { L"File", L"Home", L"Share", L"View", L"Style & Look", L"Tools", L"Computer", L"Games", L"Winlator Backup", L"Icons & Shortcuts" };
-#define RIB_N 10
+static const WCHAR *RIB_TABS[11] = { L"File", L"Home", L"Share", L"View", L"Style & Look", L"Tools", L"Computer", L"Games", L"Winlator Backup", L"Icons & Shortcuts", L"File rules" };
+#define RIB_N 11
 static int g_tdk, g_tdp = -1, g_td, g_tdto = -1, g_tdx;   /* drag-to-reorder of tabs: kind (1 folder tab, 2 menu tab), pending index, dragging, drop position, start x */
 static int rib_id_at(int pos) { return pos >= 0 && pos < RIB_N && C.rib_ord[pos] >= '0' && C.rib_ord[pos] < '0' + RIB_N ? C.rib_ord[pos] - '0' : pos; }
 static void rib_fix_order(void) {   /* the stored order must be a permutation of all tab ids (new tabs are appended) */
@@ -8467,11 +8488,11 @@ static void do_layout(int W, int H) {
       else if (C.pv_dock == 1 && pw) { L->preview = (RECT){ rx0, y, rx0 + pw, bottom }; L->content = (RECT){ rx0 + pw, y, rx1, bottom }; L->split = (RECT){ rx0 + pw - px(3), y, rx0 + pw + px(3), bottom }; }
       else { L->content = (RECT){ rx0, y, rx1 - pw, bottom }; L->preview = (RECT){ rx1 - pw, y, rx1, bottom }; if (pw) L->split = (RECT){ rx1 - pw - px(3), y, rx1 - pw + px(3), bottom }; } }
     int bh = px(st->tb_btn), fh = px(st->field_h), gap = px(st->tb_gap), cy = (L->navbar.top + L->navbar.bottom) / 2;
-    { static const char *ARR[4] = { "BAST", "TBAS", "BSAT", "BATS" }; const char *ord = ARR[lay_arr(st)]; char ordx[8]; { int oi = 0; for (const char *c = ord; *c && oi < 6; c++) { ordx[oi++] = *c; if (*c == 'T' && C.tb_cmds.n > 0) ordx[oi++] = 'X'; } ordx[oi] = 0; } ord = ordx; int nx = C.tb_cmds.n < 8 ? C.tb_cmds.n : 8; g_ntbx = 0; int gb = 4 * bh + 3 * gap, sw = px(st->search_w) + px(60), fixed = 0, ng = 0;
-      for (const char *c = ord; *c; c++) { fixed += *c == 'S' ? sw : (*c == 'A' ? 0 : (*c == 'X' ? nx * (bh + gap) - gap : gb)); ng++; } int flex = W - px(16) - fixed - (ng - 1) * gap * 2; if (flex < px(140)) { sw -= px(140) - flex; if (sw < px(120)) sw = px(120); flex = px(140); }
+    { static const char *ARR[4] = { "BAST", "TBAS", "BSAT", "BATS" }; const char *ord = ARR[lay_arr(st)]; char ordx[8]; { int oi = 0; for (const char *c = ord; *c && oi < 6; c++) { ordx[oi++] = *c; if (*c == 'T' && C.tb_cmds.n > 0) ordx[oi++] = 'X'; } ordx[oi] = 0; } ord = ordx; int nx = C.tb_cmds.n < 8 ? C.tb_cmds.n : 8; g_ntbx = 0; int visB = 0, visT = 0; for (int q = 0; q < 4; q++) { if (!(C.tb_hide & (1 << q))) visB++; if (!(C.tb_hide & (1 << (4 + q)))) visT++; } int gbB = visB ? visB * bh + (visB - 1) * gap : 0, gbT = visT ? visT * bh + (visT - 1) * gap : 0, sw = px(st->search_w) + px(60), fixed = 0, ng = 0;
+      for (const char *c = ord; *c; c++) { fixed += *c == 'S' ? sw : (*c == 'A' ? 0 : (*c == 'X' ? nx * (bh + gap) - gap : (*c == 'B' ? gbB : gbT))); ng++; } int flex = W - px(16) - fixed - (ng - 1) * gap * 2; if (flex < px(140)) { sw -= px(140) - flex; if (sw < px(120)) sw = px(120); flex = px(140); }
       int x = px(8); RECT *bg[4] = { &L->back, &L->fwd, &L->up, &L->refresh }, *tg[4] = { &L->osb, &L->cmdb, &L->setb, &L->menu };
       for (const char *c = ord; *c; c++) {
-          if (*c == 'B' || *c == 'T') { RECT **g = *c == 'B' ? (RECT **)bg : (RECT **)tg; for (int i = 0; i < 4; i++) { *g[i] = (RECT){ x, cy - bh / 2, x + bh, cy - bh / 2 + bh }; x += bh + gap; } x -= gap; }
+          if (*c == 'B' || *c == 'T') { RECT **g = *c == 'B' ? (RECT **)bg : (RECT **)tg; int hb = *c == 'B' ? 0 : 4, vis = 0; for (int i = 0; i < 4; i++) { if (C.tb_hide & (1 << (hb + i))) { *g[i] = (RECT){ 0, 0, 0, 0 }; continue; } *g[i] = (RECT){ x, cy - bh / 2, x + bh, cy - bh / 2 + bh }; x += bh + gap; vis++; } if (vis) x -= gap; }
           else if (*c == 'X') { for (int i = 0; i < nx; i++) { g_tbx[i] = (RECT){ x, cy - bh / 2, x + bh, cy - bh / 2 + bh }; x += bh + gap; } x -= gap; g_ntbx = nx; }
           else if (*c == 'A') { L->addr = (RECT){ x, cy - fh / 2, x + flex, cy - fh / 2 + fh }; x += flex; }
           else { L->search = (RECT){ x, cy - fh / 2, x + sw, cy - fh / 2 + fh }; x += sw; }
@@ -8625,7 +8646,7 @@ static void nav_block(const WCHAR *key, int blk) {
     else if (!wcscmp(key, L"games")) nav_add(L"Games", L"::games", 1, 8, 6, 0, -1);
     else if (!wcscmp(key, L"winlator")) nav_add(L"Winlator Backup", L"::winlator", 1, 9, 6, 0, -1);
     else if (!wcscmp(key, L"trash")) nav_add(L"Recycle Bin", L"::trash", 1, 6, 5, 0, -1);
-    else if (!wcscmp(key, L"rules")) nav_add(L"File & folder rules", L"::rules", 1, 10, 5, 0, -1);
+    else if (!wcscmp(key, L"rules")) nav_add(L"File & folder rules", L"::rules", 1, 11, 5, 0, -1);
     else if (key[0] == '+') { const WCHAR *b = base_name(key + 1); nav_folder(*b ? b : key + 1, key + 1, 7, 0); }
 }
 static void nav_reveal_scroll(void) {
@@ -8692,6 +8713,8 @@ static int backup_icon_for(const WCHAR *file, WCHAR *out);   /* the icon chosen 
 static void draw_item_icon(HDC dc, const Item *it, int x, int y, int s, int thumbs, int *budget, int badge) {
     const Style *st = cur_style(); if (it->kind == 1) { paint_glyph(dc, 5, x, y, s, S.pal.text); return; }
     if (draw_custom_icon2(dc, it, x, y, s)) return;
+    if (!it->dir && ext_in(it->path, L".wel.")) { paint_glyph(dc, 12, x, y, s, S.pal.accent); return; }
+    if (!it->dir && ext_in(it->path, L".wr.")) { const WCHAR *ric = frl_icon_of(it->path); if (ric && draw_icon_file(dc, ric, x, y, s)) return; paint_glyph(dc, 11, x, y, s, S.pal.accent); return; }
     if (!it->dir && ext_in(it->path, L".gs.wcb.")) { WCHAR bi[MAX_PATH]; if (backup_icon_for(it->path, bi) && draw_icon_file(dc, bi, x, y, s)) return; }
     if (it->dir) { paint_folder(dc, x, y, s, folder_col(it->path, st->folder)); return; }
     if (thumbs && !g_safe && C.thumbnails && is_image(it->path) && ((is_gfx_thumb(it->path) && C.thumb_gfx) || (!is_gfx_thumb(it->path) && C.thumb_img))) {
@@ -8745,6 +8768,7 @@ static int tb_repl_of(int kind) {   /* a command that replaces one of the standa
     for (int i = 0; i < C.tb_repl.n; i++) if (_wtoi(C.tb_repl.v[i]) == kind) { const WCHAR *c = wcschr(C.tb_repl.v[i], ':'); return c ? _wtoi(c + 1) : 0; } return 0;
 }
 static void tb_btn(HDC dc, const RECT *r, int kind, int enabled, int hover) {
+    if (r->right <= r->left) return;   /* a standard button that was switched off */
     const Pal *p = &S.pal; const Style *st = cur_style(); if (hover && enabled) rrect(dc, r, p->hover, p->hover, st->round > 8 ? 8 : st->round, 0);
     { int rc = (kind == 2 || kind == 3 || kind == 4 || kind == 10 || kind == 11 || kind == 12) ? tb_repl_of(kind) : 0; if (rc) { rb_glyph(dc, rc, r, p->text); return; } }
     tb_glyph(dc, kind, r, enabled ? p->text : mixc(p->text, p->tool, 0.65));
@@ -8752,7 +8776,7 @@ static void tb_btn(HDC dc, const RECT *r, int kind, int enabled, int hover) {
 static const WCHAR *av_label(const WCHAR *p);
 static const WCHAR *special_label(const WCHAR *p) {
     if (av_is(p)) return av_label(p);
-    const Style *st = cur_style(); if (!p[0]) return st->sec[3]; if (!wcscmp(p, L"::quick")) return st->sec[0]; if (!wcscmp(p, L"::recent")) return st->sec[1]; if (!wcscmp(p, L"::fav")) return st->sec[2]; if (!wcscmp(p, L"::apps")) return C.apps_title[0] ? C.apps_title : L"Computer"; if (!wcscmp(p, L"::trash")) return L"Recycle Bin"; if (!wcscmp(p, L"::games")) return L"Games"; if (!wcscmp(p, L"::winlator")) return L"Winlator Backup"; return p;
+    const Style *st = cur_style(); if (!p[0]) return st->sec[3]; if (!wcscmp(p, L"::quick")) return st->sec[0]; if (!wcscmp(p, L"::recent")) return st->sec[1]; if (!wcscmp(p, L"::fav")) return st->sec[2]; if (!wcscmp(p, L"::apps")) return C.apps_title[0] ? C.apps_title : L"Computer"; if (!wcscmp(p, L"::trash")) return L"Recycle Bin"; if (!wcscmp(p, L"::games")) return L"Games"; if (!wcscmp(p, L"::rules")) return L"File & folder rules"; if (!wcscmp(p, L"::winlator")) return L"Winlator Backup"; return p;
 }
 static void draw_check(HDC dc, const RECT *r, int on, int hot, int round) {
     const Pal *p = &S.pal; if (on) { if (round) { ellipsec(dc, r, p->accent, p->accent, 1); } else rrect(dc, r, p->accent, p->accent, 3, 0); int cx = r->left, cy = r->top, w = r->right - r->left; COLORREF wc = contrast(p->accent);
@@ -8809,31 +8833,34 @@ static int cmd_checked(int id) {
 }
 static const WCHAR *rib_name(int i) { return i == 6 && C.apps_title[0] ? C.apps_title : RIB_TABS[i]; }
 static int rb_items_def(int tab, RBI *o) {
-    static const RBI file[] = { { CMD_NEWTAB, L"New tab" }, { CMD_NEWFOLDER, L"New folder" }, { CMD_NEWFILE, L"New file" }, { CMD_BATCHREN, L"Batch rename" }, { CMD_CMD, L"Open CMD" }, { CMD_NEWWIN, L"Duplicate tab" }, { CMD_SETTINGS, L"Settings" }, { CMD_ABOUT, L"About" }, { CMD_EXIT, L"Exit" } };
-    static const RBI home[] = { { CMD_CUT, L"Cut" }, { CMD_COPY, L"Copy" }, { CMD_PASTE, L"Paste" }, { CMD_DELETE, L"Delete" }, { CMD_RENAME, L"Rename" }, { CMD_BATCHREN, L"Batch rename" }, { CMD_FILERULES, L"File rules" }, { CMD_OPEN, L"Open" }, { CMD_OPENWITH, L"Open with" }, { CMD_SELALL, L"Select all" }, { CMD_SELNONE, L"Select none" }, { CMD_INVERT, L"Invert" }, { CMD_PIN, L"Pin to top" }, { CMD_FAVTOGGLE, L"Bookmark" }, { CMD_PROPS, L"Properties" } };
+    static const RBI file[] = { { CMD_NEWTAB, L"New tab" }, { CMD_NEWFOLDER, L"New folder" }, { CMD_NEWFILE, L"New file" }, { CMD_BATCHREN, L"Batch rename" }, { CMD_LOCK, L"Lock (.wel)" }, { CMD_UNLOCK, L"Unlock (.wel)" }, { CMD_CMD, L"Open CMD" }, { CMD_NEWWIN, L"Duplicate tab" }, { CMD_SETTINGS, L"Settings" }, { CMD_ABOUT, L"About" }, { CMD_EXIT, L"Exit" } };
+    static const RBI home[] = { { CMD_CUT, L"Cut" }, { CMD_COPY, L"Copy" }, { CMD_PASTE, L"Paste" }, { CMD_DELETE, L"Delete" }, { CMD_RENAME, L"Rename" }, { CMD_BATCHREN, L"Batch rename" }, { CMD_FILERULES, L"File rules" }, { CMD_HIST_ALL, L"Change history" }, { CMD_OPEN, L"Open" }, { CMD_OPENWITH, L"Open with" }, { CMD_SELALL, L"Select all" }, { CMD_SELNONE, L"Select none" }, { CMD_INVERT, L"Invert" }, { CMD_PIN, L"Pin to top" }, { CMD_FAVTOGGLE, L"Bookmark" }, { CMD_PROPS, L"Properties" } };
     static const RBI share[] = { { CMD_COMPRESS_ZIP, L"Zip" }, { CMD_COMPRESS_7Z, L"7z" }, { CMD_COMPRESS_TGZ, L"tar.gz" }, { CMD_COMPRESS_RAR, L"RAR" }, { CMD_EXTRACT_MENU, L"Extract" }, { CMD_BROWSE_ARC, L"Browse archive" }, { CMD_BATCHREN, L"Batch rename" }, { CMD_SHORTCUT, L"Desktop shortcut" }, { CMD_SHORTCUT_HERE, L"Shortcut here" }, { CMD_COPYPATH, L"Copy path" }, { CMD_APP_7ZIP, L"7-Zip" }, { CMD_APP_WINRAR, L"WinRAR" } };
     static const RBI view[] = { { CMD_VDET, L"Details" }, { CMD_VICON, L"Icons" }, { CMD_VTILE, L"Tiles" }, { CMD_PREVIEW, L"Preview" }, { CMD_TREE, L"Tree" }, { CMD_LIST_ZOOM_IN, L"List zoom in" }, { CMD_LIST_ZOOM_OUT, L"List zoom out" }, { CMD_CHECKS, L"Checkboxes" }, { CMD_HIDDEN, L"Hidden" }, { CMD_THUMBS, L"Thumbnails" }, { CMD_SORT_NAME + 0x4000, L"Sort by" }, { CMD_ZOOM_IN, L"Zoom +" }, { CMD_ZOOM_OUT, L"Zoom -" }, { CMD_VIEW_LOCK, L"Lock view" }, { CMD_ZEBRA, L"Striped rows" }, { CMD_NAVCOL, L"Collapse nav pane" }, { CMD_ANIM, L"Animations" }, { CMD_PANE_CUR, L"Side pane" }, { CMD_PANE_LAYOUT, L"Pane layout" } };
     static const RBI style[] = { { CMD_STYLES, L"Styles" }, { CMD_OSNEXT, L"Next theme" }, { CMD_DARK, L"Dark mode" }, { CMD_ACCENT0 + 0x4000, L"Accent" }, { CMD_FOLDERCOLOR, L"Folder colour" }, { CMD_SETICON, L"Custom icon" }, { CMD_FONT_PLUS, L"Font +" }, { CMD_FONT_MINUS, L"Font -" }, { CMD_RBSTYLE, L"Button style" } };
-    static const RBI tools[] = { { CMD_CMD, L"Open CMD" }, { CMD_ADMIN, L"Run as admin" }, { CMD_AUTO_RUN, L"Run autostart" }, { CMD_SETTINGS, L"Settings" }, { CMD_BACKUP, L"Backup" }, { CMD_RESTORE_CFG, L"Restore" }, { CMD_REFRESH, L"Refresh" }, { CMD_PICKTB, L"Toolbar buttons" }, { CMD_PICKSB, L"Status bar buttons" } };
+    static const RBI tools[] = { { CMD_CMD, L"Open CMD" }, { CMD_ADMIN, L"Run as admin" }, { CMD_AUTO_RUN, L"Run autostart" }, { CMD_SETTINGS, L"Settings" }, { CMD_BACKUP, L"Backup" }, { CMD_RESTORE_CFG, L"Restore" }, { CMD_REFRESH, L"Refresh" }, { CMD_PICKTB, L"Toolbar buttons" }, { CMD_PICKSB, L"Status bar buttons" }, { CMD_PICKTAB, L"Strip buttons" } };
     static const RBI comp[] = { { CMD_APPS, L"Open" }, { CMD_APP_ADD, L"Add app" }, { CMD_APP_UP, L"Move up" }, { CMD_APP_DOWN, L"Move down" }, { CMD_APP_TOP, L"To top" }, { CMD_APP_REMOVE, L"Remove" }, { CMD_APP_RESET, L"Reset list" }, { CMD_SETTINGS, L"Settings" } };
-    static const RBI games[] = { { CMD_GAMES, L"Games" }, { CMD_GAME_ADD, L"Add game" }, { CMD_GAME_BACKUP, L"Backup New Save" }, { CMD_GAME_BACKUP_ALL, L"Backup all" }, { CMD_GAME_OPENGS, L"Open .gs" }, { CMD_GAME_RESTORE, L"Browse .gs" }, { CMD_GAME_ICON, L"Game icon" }, { CMD_GAME_ADDPATH, L"Save paths" }, { CMD_GAME_REMOVE, L"Remove" }, { CMD_GS_ASSOC, L".gs assoc." }, { CMD_SCAN_BACKUPS, L"Scan backups" } };
+    static const RBI games[] = { { CMD_GAMES, L"Games" }, { CMD_GAME_ADD, L"Add game" }, { CMD_GAME_BACKUP, L"Backup New Save" }, { CMD_GAME_BACKUP_ALL, L"Backup all" }, { CMD_GAME_OPENGS, L"Open .gs" }, { CMD_GAME_RESTORE, L"Browse .gs" }, { CMD_GAME_ICON, L"Game icon" }, { CMD_GAME_ADDPATH, L"Save paths" }, { CMD_GAME_REMOVE, L"Remove" }, { CMD_GS_ASSOC, L".gs assoc." }, { CMD_SCAN_BACKUPS, L"Scan backups" }, { CMD_HIST_GAME, L"History" } };
+    static const RBI rules[] = { { CMD_FILERULES, L"Rules" }, { CMD_RULE_ADD, L"Add rule" }, { CMD_RULE_OPEN, L"Open" }, { CMD_RULE_RUN, L"Run" }, { CMD_RULE_RUNALL, L"Run all" }, { CMD_RULE_TPL, L"Templates" }, { CMD_HIST_RULE, L"History" }, { CMD_RULE_FOLDER, L"Rules folder" }, { CMD_DELETE, L"Delete rule" } };
     static const RBI wlb[] = { { CMD_WLB, L"Winlator Backup" }, { CMD_WLB_BACKUP, L"Backup containers" }, { CMD_WLB_OPEN, L"Open backup" }, { CMD_WLB_BROWSE, L"Browse .wcb" }, { CMD_WLB_ICON, L"Backup icon" }, { CMD_WLB_REMOVE, L"Remove" }, { CMD_GS_ASSOC, L"File assoc." }, { CMD_SCAN_BACKUPS, L"Scan backups" } };
     static const RBI icn[] = { { CMD_ICO_ITEM, L"Custom icon" }, { CMD_CLEARICON, L"Remove item icon" }, { CMD_ICO_EXTWIN, L"File type icon" }, { CMD_ICO_EXTREMOVE, L"Remove type icon" }, { CMD_SETICON_DIR, L"All folder icons" }, { CMD_ICO_FOLDERRESET, L"Remove folder icon" }, { CMD_FOLDERCOLOR, L"Folder colour" }, { CMD_ICO_LIB, L"Windows icons" }, { CMD_DESK_SHORTCUT, L"Desktop shortcut" } };
-    const RBI *s; int n; switch (tab) { case 9: s = icn; n = 9; break; case 6: s = comp; n = 8; break; case 7: s = games; n = 11; break; case 8: s = wlb; n = 8; break; case 0: s = file; n = 9; break; case 1: s = home; n = 15; break; case 2: s = share; n = 12; break; case 3: s = view; n = 17; break; case 4: s = style; n = 9; break; default: s = tools; n = 9; }
+    const RBI *s; int n; switch (tab) { case 9: s = icn; n = 9; break; case 6: s = comp; n = 8; break; case 7: s = games; n = 12; break; case 10: s = rules; n = 9; break; case 8: s = wlb; n = 8; break; case 0: s = file; n = 11; break; case 1: s = home; n = 16; break; case 2: s = share; n = 12; break; case 3: s = view; n = 17; break; case 4: s = style; n = 9; break; default: s = tools; n = 10; }
     for (int i = 0; i < n; i++) o[i] = s[i]; return n;
 }
 #define RB_MAX 48
 static void set_map(SL *l, const WCHAR *key, const WCHAR *val);
 /* every command that can be put on a ribbon tab / as a button: all default ribbon buttons plus a few more */
-static RBI g_rbpool[160]; static int g_nrbpool;
-static const RBI RB_EXTRA[] = { { CMD_LIST_ZOOM_IN, L"List zoom in" }, { CMD_LIST_ZOOM_OUT, L"List zoom out" }, { CMD_BACK, L"Back" }, { CMD_FWD, L"Forward" }, { CMD_UP, L"Up" }, { CMD_HOME, L"Home / Starred" }, { CMD_PC, L"This PC" }, { CMD_TRASH, L"Recycle Bin" }, { CMD_LAYOUT_OPTS, L"Layout editor" }, { CMD_LAYOUT_EDIT, L"Edit on screen" },
+static RBI g_rbpool[320]; static int g_nrbpool;
+static const RBI RB_EXTRA[] = { { CMD_EXTRACT_TO, L"Extract to folder..." }, { CMD_DELETE_PERM, L"Delete permanently" }, { CMD_RESTORE_TRASH, L"Restore from Recycle Bin" }, { CMD_EMPTY_TRASH, L"Empty Recycle Bin" }, { CMD_OPEN_VIEWER, L"Open in Viewer" }, { CMD_ICON_PLUS, L"Larger icons" }, { CMD_ICON_MINUS, L"Smaller icons" }, { CMD_TABCLOSE, L"Close tab" }, { CMD_TABOTHERS, L"Close other tabs" }, { CMD_AV_EXTRACT_SEL, L"Extract selected (archive)" }, { CMD_AV_EXTRACT_ALL, L"Extract whole archive" }, { CMD_AV_UP, L"Up one folder (archive)" }, { CMD_AV_EXIT, L"Leave the archive" },
+    { CMD_RULE_ADD, L"Add rule" }, { CMD_RULE_OPEN, L"Open rule" }, { CMD_RULE_RUN, L"Run rule" }, { CMD_RULE_RUNALL, L"Run all rules" }, { CMD_RULE_TPL, L"Rule templates" }, { CMD_RULE_FOLDER, L"Rules folder" }, { CMD_HIST_ALL, L"Change history" }, { CMD_HIST_RULE, L"Rules history" }, { CMD_HIST_GAME, L"Games history" }, { CMD_HIST_REN, L"Rename history" }, { CMD_PICKTAB, L"Strip buttons" }, { CMD_LOCK, L"Lock (.wel)" }, { CMD_UNLOCK, L"Unlock (.wel)" },
+    { CMD_LIST_ZOOM_IN, L"List zoom in" }, { CMD_LIST_ZOOM_OUT, L"List zoom out" }, { CMD_BACK, L"Back" }, { CMD_FWD, L"Forward" }, { CMD_UP, L"Up" }, { CMD_HOME, L"Home / Starred" }, { CMD_PC, L"This PC" }, { CMD_TRASH, L"Recycle Bin" }, { CMD_LAYOUT_OPTS, L"Layout editor" }, { CMD_LAYOUT_EDIT, L"Edit on screen" },
     { CMD_PVFULL, L"Full-screen preview" }, { CMD_EXTRACT_HERE, L"Extract here" }, { CMD_EXTRACT_NAME, L"Extract to folder" }, { CMD_COMPRESS_TAR, L"TAR" }, { CMD_PIN, L"Pin item" }, { CMD_FAVTOGGLE, L"Favourite" }, { CMD_SUBFOLDERS, L"Search subfolders" },
     { CMD_ASC, L"Ascending" }, { CMD_COUNTS, L"Counts" }, { CMD_RIBBON, L"Hide ribbon" }, { CMD_BACKUP_FULL, L"Full backup" }, { CMD_RESTORE_FULL, L"Full restore" }, { CMD_PREVW, L"Preview wider" }, { CMD_NEWTAB, L"New tab" },
     { CMD_PANE_COPYTO, L"Copy to other pane" }, { CMD_PANE_MOVETO, L"Move to other pane" }, { CMD_PANE_SWAP, L"Swap panes" }, { CMD_PANE_CLOSEALL, L"Close side panes" }, { CMD_PANE_NEXT, L"Next pane (F6)" }, { CMD_ARC_NEWTAB, L"Archive in new tab" }, { CMD_ARC_TAB_COPY, L"Copy out of archive" }, { CMD_ARC_TAB_MOVE, L"Move out of archive" } };
 static void rb_pool_build(void) {
     if (g_nrbpool) return; RBI tmp[RB_MAX];
-    for (int t = 0; t < 10; t++) { int n = rb_items_def(t, tmp); for (int i = 0; i < n && g_nrbpool < 150; i++) { int dup = 0; for (int j = 0; j < g_nrbpool; j++) if (g_rbpool[j].id == tmp[i].id) dup = 1; if (!dup) g_rbpool[g_nrbpool++] = tmp[i]; } }
-    for (int i = 0; i < (int)ARRLEN(RB_EXTRA) && g_nrbpool < 158; i++) { int dup = 0; for (int j = 0; j < g_nrbpool; j++) if (g_rbpool[j].id == RB_EXTRA[i].id) dup = 1; if (!dup) g_rbpool[g_nrbpool++] = RB_EXTRA[i]; }
+    for (int t = 0; t < RIB_N; t++) { int n = rb_items_def(t, tmp); for (int i = 0; i < n && g_nrbpool < 300; i++) { int dup = 0; for (int j = 0; j < g_nrbpool; j++) if (g_rbpool[j].id == tmp[i].id) dup = 1; if (!dup) g_rbpool[g_nrbpool++] = tmp[i]; } }
+    for (int i = 0; i < (int)ARRLEN(RB_EXTRA) && g_nrbpool < 318; i++) { int dup = 0; for (int j = 0; j < g_nrbpool; j++) if (g_rbpool[j].id == RB_EXTRA[i].id) dup = 1; if (!dup) g_rbpool[g_nrbpool++] = RB_EXTRA[i]; }
 }
 static const WCHAR *rb_label_of(int id) { rb_pool_build(); for (int i = 0; i < g_nrbpool; i++) if (g_rbpool[i].id == id) return g_rbpool[i].label; for (int i = 0; i < g_nrbpool; i++) if ((g_rbpool[i].id & 0x3FFF) == (id & 0x3FFF)) return g_rbpool[i].label; return NULL; }
 /* menu-type buttons (Sort by, Accent) are stored with 0x4000; a copy that lost the flag must still open the menu */
@@ -8907,10 +8934,19 @@ static int rb_glyph_new(HDC dc, int id, int cx, int cy, int s, COLORREF c) {
     case CMD_PIN: q = (RECT){ cx - 3, cy - s, cx + 4, cy - 1 }; ellipsec(dc, &q, c, c, 1); linec(dc, cx - s + 2, cy - 1, cx + s - 1, cy - 1, c, 2); linec(dc, cx, cy, cx, cy + s, c, 1); return 1;
     case CMD_ZEBRA: for (int i = 0; i < 4; i++) { if (i & 1) fill4(dc, cx - s, cy - s + i * 4, cx + s + 1, cy - s + i * 4 + 4, c); else { fill4(dc, cx - s, cy - s + i * 4, cx + s + 1, cy - s + i * 4 + 1, c); } } return 1;
     case CMD_NAVCOL: q = (RECT){ cx - s, cy - s + 1, cx + s + 1, cy + s - 1 }; framer(dc, &q, c); fill4(dc, cx - s, cy - s + 1, cx - s + 5, cy + s - 1, c); gl_arrow(dc, cx + 3, cy, 3, C.nav_collapsed ? 3 : 2, c); return 1;
+    case CMD_LOCK: case CMD_UNLOCK: paint_glyph(dc, 12, cx - s, cy - s, s * 2, c); return 1;
+    case CMD_HIST_ALL: case CMD_HIST_RULE: case CMD_HIST_GAME: case CMD_HIST_REN: q = (RECT){ cx - s, cy - s, cx + s + 1, cy + s + 1 }; ellipsec(dc, &q, 0, c, 0); linec(dc, cx, cy, cx, cy - s + 3, c, 1); linec(dc, cx, cy, cx + s - 3, cy, c, 1); return 1;
+    case CMD_RULE_ADD: q = (RECT){ cx - s, cy - s + 1, cx + s + 1, cy + s }; framer(dc, &q, c); linec(dc, cx, cy - 3, cx, cy + 4, c, 2); linec(dc, cx - 3, cy, cx + 4, cy, c, 2); return 1;
+    case CMD_RULE_OPEN: paint_glyph(dc, 11, cx - s, cy - s, s * 2, c); return 1;
+    case CMD_RULE_RUN: gl_arrow(dc, cx, cy, s, 3, c); return 1;
+    case CMD_RULE_RUNALL: gl_arrow(dc, cx - 3, cy, s - 2, 3, c); gl_arrow(dc, cx + 4, cy, s - 2, 3, c); return 1;
+    case CMD_RULE_TPL: for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) fill4(dc, cx - s + i * (s + 1), cy - s + j * (s + 1), cx - s + i * (s + 1) + s - 1, cy - s + j * (s + 1) + s - 1, c); return 1;
+    case CMD_RULE_FOLDER: q = (RECT){ cx - s, cy - s + 3, cx + s + 1, cy + s }; framer(dc, &q, c); fill4(dc, cx - s, cy - s + 1, cx - 1, cy - s + 4, c); return 1;
+    case CMD_PICKTAB: q = (RECT){ cx - s, cy - s + 1, cx + s + 1, cy + s - 1 }; framer(dc, &q, c); fill4(dc, cx - s, cy - s + 1, cx + s + 1, cy - s + 5, c); linec(dc, cx, cy - 1, cx, cy + 4, c, 2); linec(dc, cx - 2, cy + 2, cx + 3, cy + 2, c, 2); return 1;
     case CMD_RBSTYLE: for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) fill4(dc, cx - s + i * (s + 1), cy - s + j * (s + 1), cx - s + i * (s + 1) + s - 1, cy - s + j * (s + 1) + s - 1, c); return 1;
     case CMD_PICKTB: q = (RECT){ cx - s, cy - s + 2, cx + s + 1, cy + s - 2 }; framer(dc, &q, c); linec(dc, cx, cy - 3, cx, cy + 4, c, 2); linec(dc, cx - 3, cy, cx + 4, cy, c, 2); return 1;
     case CMD_PICKSB: q = (RECT){ cx - s, cy - s + 2, cx + s + 1, cy + s - 2 }; framer(dc, &q, c); fill4(dc, cx - s, cy + s - 6, cx + s + 1, cy + s - 3, c); return 1;
-    case CMD_FILERULES: fill4(dc, cx - s, cy - s + 1, cx + s + 1, cy - s + 3, c); fill4(dc, cx - s + 3, cy - s + 5, cx + s - 2, cy - s + 7, c); fill4(dc, cx - 2, cy - s + 9, cx + 3, cy - s + 11, c); gl_arrow(dc, cx, cy + s - 1, 3, 1, c); return 1;
+    case CMD_FILERULES: paint_glyph(dc, 11, cx - s, cy - s, s * 2, c); return 1;
     case CMD_ANIM: gl_arrow(dc, cx + 2, cy, 5, 3, c); linec(dc, cx - s, cy - 3, cx - 3, cy - 3, c, 1); linec(dc, cx - s, cy + 3, cx - 3, cy + 3, c, 1); return 1;
     case CMD_BATCHREN: for (int i = 0; i < 3; i++) { fill4(dc, cx - s, cy - s + 1 + i * 6, cx - 1, cy - s + 3 + i * 6, c); linec(dc, cx + 1, cy - s + 2 + i * 6, cx + s, cy - s + 2 + i * 6, c, 1); } return 1;
     case CMD_ABOUT: q = (RECT){ cx - s, cy - s, cx + s, cy + s }; ellipsec(dc, &q, 0, c, 0); fill4(dc, cx - 1, cy - 1, cx + 1, cy + s - 3, c); fill4(dc, cx - 1, cy - s + 3, cx + 1, cy - s + 5, c); return 1;
@@ -9016,7 +9052,7 @@ static void draw_ribbon(HDC dc) {
     if (!C.ribbon_open) fill4(dc, 0, rt.bottom - 1, rt.right, rt.bottom, p->line);
     g_nrb = 0; if (!LY.has_strip) return; RECT sr = LY.strip; fillr(dc, &sr, mixc(p->tool, p->bg, 0.5)); fill4(dc, 0, sr.top, sr.right, sr.top + 1, p->line); fill4(dc, 0, sr.bottom - 1, sr.right, sr.bottom, p->line);
     RBI it[RB_MAX]; int n = rb_items(C.ribbon_tab, it); int x = px(8) - g_strip_off; Tab *t = curtab(); int real = t->path[0] && !is_special(t->path); int ns = sel_count(t, NULL); SelectObject(dc, S.font_small);
-    int sty = C.rb_style; if (sty < 0 || sty > 3) sty = 0; RECT cell[RB_MAX];
+    if (n > RB_MAX) n = RB_MAX; int sty = C.rb_style; if (sty < 0 || sty > 3) sty = 0; RECT cell[RB_MAX];
     { int sh = sr.bottom - sr.top, xx = x;   /* where every button sits: 0 big, 1 small (icon beside name), 2 rows (3 per column), 3 grid (icons only, 2 rows) */
       if (sty == 0) { for (int i = 0; i < n; i++) { int w = tw_(it[i].label, S.font_small) + px(20); if (w < px(58)) w = px(58); cell[i] = (RECT){ xx, sr.top + px(4), xx + w, sr.bottom - px(4) }; xx += w + px(2); } }
       else if (sty == 1) { int bh = px(28); if (bh > sh - px(8)) bh = sh - px(8); int top = sr.top + (sh - bh) / 2; for (int i = 0; i < n; i++) { int w = tw_(it[i].label, S.font_small) + bh + px(14); cell[i] = (RECT){ xx, top, xx + w, top + bh }; xx += w + px(2); } }
@@ -9027,7 +9063,7 @@ static void draw_ribbon(HDC dc) {
         int id = it[i].id & 0x3FFF, en = 1; if (id == CMD_PASTE) en = S.clip.n > 0 && real; else if (id == CMD_NEWFOLDER || id == CMD_NEWFILE || id == CMD_SHORTCUT_HERE) en = real; else if (id == CMD_PIN || id == CMD_FAVTOGGLE) en = ns >= 1 && real;
         else if (id == CMD_CUT || id == CMD_COPY || id == CMD_DELETE || id == CMD_COMPRESS_ZIP || id == CMD_COMPRESS_7Z || id == CMD_COMPRESS_TGZ || id == CMD_COMPRESS_RAR || id == CMD_SHORTCUT) en = ns > 0;
         else if (id == CMD_VIEW_LOCK) en = real;
-        else if (id == CMD_BATCHREN) en = real && ns >= 1;
+        else if (id == CMD_BATCHREN || id == CMD_LOCK || id == CMD_UNLOCK) en = real && ns >= 1;
         else if (id == CMD_APP_7ZIP || id == CMD_APP_WINRAR) { app_probe(); en = id == CMD_APP_7ZIP ? g_app7 : g_appr; }
         else if (id == CMD_RENAME || id == CMD_PROPS || id == CMD_COPYPATH || id == CMD_OPENWITH || id == CMD_EXTRACT_MENU || id == CMD_ADMIN || id == CMD_FOLDERCOLOR || id == CMD_SETICON) en = ns == 1 || (id == CMD_COPYPATH && ns >= 1);
         int on = cmd_checked(id) && !(it[i].id & 0x4000), hot = in_rect(&b, g_mx, g_my) && en; if (on) rrect(dc, &b, p->sel, p->accent, st->round > 8 ? 6 : st->round, 1); else if (hot) rrect(dc, &b, p->hover, p->hover, st->round > 8 ? 6 : st->round, 0);
@@ -9174,8 +9210,8 @@ static void draw_status(HDC dc) {
         if (ns) { fmt_bytes(by, b2, 40); wfmt(m + lstrlenW(m), 100, L"    |    %d selected%ls%ls", ns, by ? L"  " : L"", by ? b2 : L""); }
         if (!ns && t->path[0] && !is_special(t->path)) { u64 tt; u64 fr = free_space(t->path, &tt); if (tt) { fmt_bytes(fr, b2, 40); wfmt(m + lstrlenW(m), 100, L"    |    %ls free", b2); } } }
     int cur = view_mode(); g_zs_rc = (RECT){ 0, 0, 0, 0 };
-    { int zw = px(196), zr = LY.views[0].left - px(14), cy = (r.top + r.bottom) / 2;
-      if (zr - zw > r.left + px(260)) { g_zs_rc = (RECT){ zr - zw, r.top + 1, zr, r.bottom }; g_zs_trk = (RECT){ g_zs_rc.left + px(28), cy - px(2), g_zs_rc.right - px(62), cy + px(2) };
+    { int zw = px(196), zr = (C.sb_hide & 2 ? r.right - px(10) : LY.views[0].left) - px(14), cy = (r.top + r.bottom) / 2;
+      if (!(C.sb_hide & 1) && zr - zw > r.left + px(260)) { g_zs_rc = (RECT){ zr - zw, r.top + 1, zr, r.bottom }; g_zs_trk = (RECT){ g_zs_rc.left + px(28), cy - px(2), g_zs_rc.right - px(62), cy + px(2) };
         double f = cur == 1 ? (C.icon_size - 32) / 128.0 : ((C.list_zoom >= 60 && C.list_zoom <= 220 ? C.list_zoom : 100) - 60) / 140.0; if (f < 0) f = 0; if (f > 1) f = 1;
         int tw = g_zs_trk.right - g_zs_trk.left, tx = g_zs_trk.left + (int)(f * tw);
         fill4(dc, g_zs_trk.left, g_zs_trk.top, g_zs_trk.right, g_zs_trk.bottom, p->line); fill4(dc, g_zs_trk.left, g_zs_trk.top, tx, g_zs_trk.bottom, p->accent);
@@ -9183,11 +9219,11 @@ static void draw_status(HDC dc) {
         linec(dc, g_zs_rc.left + px(8), cy, g_zs_rc.left + px(18), cy, p->dim, 1);
         { int px0 = g_zs_trk.right + px(14); linec(dc, px0 - px(5), cy, px0 + px(5), cy, p->dim, 1); linec(dc, px0, cy - px(5), px0, cy + px(5), p->dim, 1); }
         WCHAR pc[16]; wfmt(pc, 16, L"%d%%", cur == 1 ? C.icon_size * 100 / 64 : (C.list_zoom >= 60 && C.list_zoom <= 220 ? C.list_zoom : 100)); RECT pr = { g_zs_trk.right + px(28), r.top, g_zs_rc.right, r.bottom }; textr(dc, pc, &pr, TL, p->dim); } }
-    { int edge = (g_zs_rc.right > g_zs_rc.left ? g_zs_rc.left : LY.views[0].left) - px(10), bw = px(28); g_nsbx = 0;
+    { int edge = (g_zs_rc.right > g_zs_rc.left ? g_zs_rc.left : (C.sb_hide & 2 ? r.right - px(10) : LY.views[0].left)) - px(10), bw = px(28); g_nsbx = 0;
       for (int i = 0; i < C.sb_cmds.n && i < 10; i++) { RECT b = { edge - bw, r.top + 2, edge, r.bottom - 2 }; if (b.left < r.left + px(260)) break; g_sbx[g_nsbx++] = b; edge -= bw + px(2); }
       for (int i = 0; i < g_nsbx; i++) { if (in_rect(&g_sbx[i], g_mx, g_my)) rrect(dc, &g_sbx[i], p->hover, p->hover, 4, 0); rb_glyph(dc, _wtoi(C.sb_cmds.v[i]), &g_sbx[i], p->text); }
       RECT tr = { r.left + px(12), r.top, edge - px(8), r.bottom }; textr(dc, m, &tr, TL, p->dim); }
-    for (int i = 0; i < 3; i++) { RECT v = LY.views[i]; if (cur == i) rrect(dc, &v, p->sel, p->sel, 3, 0); else if (in_rect(&v, g_mx, g_my)) rrect(dc, &v, p->hover, p->hover, 3, 0); tb_glyph(dc, 7 + i, &v, cur == i ? p->sel_text : p->dim); }
+    for (int i = 0; i < 3 && !(C.sb_hide & 2); i++) { RECT v = LY.views[i]; if (cur == i) rrect(dc, &v, p->sel, p->sel, 3, 0); else if (in_rect(&v, g_mx, g_my)) rrect(dc, &v, p->hover, p->hover, 3, 0); tb_glyph(dc, 7 + i, &v, cur == i ? p->sel_text : p->dim); }
 }
 static void pg_draw(HDC dc) {   /* one progress panel per running operation, stacked upwards: title, percent, bar, current item, Cancel */
     memset(g_pg_cancel, 0, sizeof g_pg_cancel); const Pal *p = &S.pal; int w = px(430), h = px(86), gap = px(6), k = 0;
@@ -9707,7 +9743,7 @@ static void author_paint(HDC dc, const RECT *q, int hot) {
     else { rrect(dc, &b, p->accent, p->accent, px(14), 0); SelectObject(dc, S.font_big); textr(dc, L"M", &b, DT_SINGLELINE | DT_CENTER | DT_VCENTER, contrast(p->accent)); SelectObject(dc, S.font); }
     RECT t = { b.right + px(18), q->top + px(14), q->right - px(8), q->top + px(44) }; SelectObject(dc, S.font_big); textr(dc, L"MONTY", &t, TL, p->text); SelectObject(dc, S.font);
     RECT t2 = { b.right + px(18), q->top + px(46), q->right - px(8), q->bottom - px(8) };
-    textr(dc, g_au_th ? L"Developer of Files (Winlator/Wine) and DeskMon.\nClick the picture to see it in full size." : L"Developer of Files (Winlator/Wine) and DeskMon.\n(Put Author.png in the GitHub repository next to winshell_fm.c and rebuild, or next to the exe, to show the picture here.)", &t2, DT_WORDBREAK, p->dim);
+    textr(dc, g_au_th ? L"Developer of FileAngel and DeskMon.\nClick the picture to see it in full size." : L"Developer of FileAngel and DeskMon.\n(Put Author.png in the GitHub repository next to winshell_fm.c and rebuild, or next to the exe, to show the picture here.)", &t2, DT_WORDBREAK, p->dim);
 }
 static HWND g_au_win; static RECT g_au_cap; static int g_au_arm;
 static LRESULT CALLBACK author_proc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
@@ -9826,15 +9862,17 @@ static void arc_tab_build(Dlg *d) {
     dlg_note(d, L"Game saves (.gs) and Winlator container backups (.wcb) are always made and restored by the built-in code (not by 7-Zip / WinRAR)."); dlg_btn(d, 140, L"Choose the 7-Zip exe (7zip.exe / 7z.exe)..."); dlg_btn(d, 141, L"Choose the WinRAR exe (WinRAR.exe / rar.exe)..."); dlg_btn(d, 142, L"Forget the chosen exe files (detect again)");
     dlg_check(d, 153, L"Double-click on an archive opens it like a folder (shows all its folders and files). Off = it opens with its program; the right-click menu always has \"Open as folder\"", &C.arc_browse);
     dlg_check(d, 1153, L"...and open it in a NEW TAB, like 7-Zip / WinRAR (off = it opens inside the current tab)", &C.arc_newtab);
+    dlg_spin(d, 1154, L"Keep the change history (batch rename, file rules, game restores) for this many days", &C.log_days, 1, 3650, 1, NULL);
     dlg_check(d, 143, L"Show the extract / compress windows (choose files, folder, format - like WinRAR)", &C.arc_dialogs);
     dlg_head(d, L"Preview app per extension"); dlg_note(d, L"Associate a program with an extension so the preview panel can use it (for archives, the chosen 7-Zip / WinRAR lists the contents). Archives open in thumbnail mode.");
     dlg_btn(d, 144, L"Associate an app with an extension..."); for (int i = 0; i < C.assoc_prev.n && i < 40; i++) dlg_item(d, 5000 + i, C.assoc_prev.v[i], L"Click to remove", 0);
     dlg_head(d, L"Games (.gs files)"); dlg_check(d, 145, L"Ask for confirmation before Restore Save replaces files", &C.gs_confirm); dlg_check(d, 151, L"Scan for existing .gs / .wcb backup files automatically when the Games / Winlator tab opens", &C.auto_scan); dlg_check(d, 148, L"Always open .gs files with Files (registers the association at start)", &C.gs_auto);
-    wfmt(t, MAX_PATH + 40, L"Default folder for .gs files:  %ls", C.gs_dir[0] ? C.gs_dir : L"D:\\Games\\Backups\\"); dlg_btn(d, 146, t); dlg_btn(d, 147, L"Open .gs / .wcb / .fmb files with Files (Windows / Wine association)"); dlg_check(d, 149, L"Maximum compression for new .zip files (slower, smaller)", &C.arc_max);
+    wfmt(t, MAX_PATH + 40, L"Default folder for .gs files:  %ls", C.gs_dir[0] ? C.gs_dir : L"D:\\Games\\Backups\\"); dlg_btn(d, 146, t); dlg_btn(d, 147, L"Open .gs / .wcb / .fmb files with FileAngel (Windows / Wine association)"); dlg_check(d, 149, L"Maximum compression for new .zip files (slower, smaller)", &C.arc_max);
 }
 static int arc_tab_act(int id) {
     if (id == 140) { pick_tool(0); return 1; } if (id == 141) { pick_tool(1); return 1; } if (id == 142) { C.tool_7z[0] = C.tool_rar[0] = 0; cfg_save(); return 1; } if (id == 143 || id == 153 || id == 145 || id == 148 || id == 149 || id == 150 || id == 151 || id == 191 || id == 192) { cfg_save(); return 1; }
     if (id == 144) { assoc_prev_add(); return 1; } if (id >= 5000 && id < 5040) { if (id - 5000 < C.assoc_prev.n) sl_del(&C.assoc_prev, id - 5000); cfg_save(); return 1; }
+    if (id == 1160) { wfm_install(); return 1; } if (id == 1161) { wfm_restore(); return 1; }
     if (id == 146) { WCHAR f[MAX_PATH]; if (fm_shell_pick(g_dlg_top ? g_dlg_top : S.hwnd, L"Default folder for .gs files", f, 1)) { scpy(C.gs_dir, MAX_PATH, f); cfg_save(); } return 1; } if (id == 147) { gs_associate(); return 1; } return 0;
 }
 static const struct { int id; const WCHAR *sub, *label; } CTX_EL[] = {
@@ -9891,8 +9929,9 @@ static void settings_commit(void) {
 static void settings_build(Dlg *d) {
     static const WCHAR *const vw[3] = { L"Details", L"Icons", L"Tiles" }, *const sk[4] = { L"Name", L"Date modified", L"Type", L"Size" }, *const dd[3] = { L"Folders first", L"Folders last", L"Mixed" }, *const vm[3] = { L"In the preview panel (paused)", L"Open full screen", L"Do not preview (play externally)" };
     switch (d->tab) {
-    case 0: dlg_head(d, L"General"); dlg_check(d, 1, L"Restore tabs on start", &C.restore_session); dlg_check(d, 2, L"Show hidden files", &C.show_hidden);
+    case 0: dlg_head(d, L"General"); dlg_check(d, 1, L"Restore tabs on start (the tabs that are open when you close the app come back)", &C.restore_session); dlg_check(d, 2, L"Show hidden files", &C.show_hidden);
         dlg_check(d, 4, L"Show \"Run as administrator\" in the context menu", &C.admin_menu); dlg_check(d, 5, L"Start with Windows (Run key)", &ST.login); dlg_check(d, 6, L"Keep the command strip (ribbon) open", &C.ribbon_open);
+        { dlg_head(d, L"Winlator file manager (C:\\Windows\\wfm.exe)"); dlg_note(d, wfm_is_ours() ? L"FileAngel is installed as wfm.exe: Winlator opens it as its file manager." : L"Winlator opens C:\\Windows\\wfm.exe as its file manager. Replace it with FileAngel - the original is kept as wfm_original.exe."); dlg_btn(d, 1160, L"Use FileAngel as wfm.exe (replace)"); dlg_btn(d, 1161, L"Restore the original wfm.exe"); }
         dlg_check(d, 190, L"Use the Windows system dialogs for Open / Save / Choose folder (off = the built-in themed file dialog)", &C.sys_dialogs);
         dlg_head(d, L"Safety"); dlg_check(d, 7, L"Ask for confirmation before a drag-and-drop copy / move, before delete, and when a preview cannot load", &C.confirm_ops); dlg_check(d, 8, L"Delete moves files to the Recycle Bin (Shift+Delete deletes for good)", &C.recycle); dlg_btn(d, 9, L"Empty the Recycle Bin...");
         dlg_head(d, L"Mouse"); dlg_check(d, 10, L"Double-click on empty space goes up one folder", &C.dbl_up); dlg_spin(d, 11, L"Blank area for drag-select (below / beside items)", &C.drag_margin, 0, 200, 8, L"px"); break;
@@ -9926,7 +9965,7 @@ static void settings_build(Dlg *d) {
         dlg_head(d, L"Search"); dlg_check(d, 80, L"Search inside subfolders", &C.search_subfolders); dlg_spin(d, 81, L"Maximum results", &C.search_limit, 100, 20000, 100, NULL);
         dlg_head(d, L"Operations"); dlg_spin(d, 155, L"Copy / move / delete / extract / compress operations that may run at the same time", &C.max_jobs, 1, 8, 1, NULL); dlg_note(d, L"Each running operation has its own progress panel with its own Cancel button."); break;
     case 9: menus_tab_build(d); break;
-    default: dlg_head(d, L"Backup"); dlg_btn(d, 123, L"Full backup (.fmb): settings, custom icons, fonts, game/Winlator lists, desktop shortcuts..."); dlg_btn(d, 124, L"Full restore (adds shortcuts back to the Wine desktop and the Computer tab)..."); dlg_btn(d, 120, L"Back up settings only..."); dlg_btn(d, 121, L"Restore settings only..."); dlg_head(d, L"About"); dlg_btn(d, 122, L"About Files(Winlator/Wine)..."); break;
+    default: dlg_head(d, L"Backup"); dlg_btn(d, 123, L"Full backup (.fmb): settings, custom icons, fonts, game/Winlator lists, desktop shortcuts..."); dlg_btn(d, 124, L"Full restore (adds shortcuts back to the Wine desktop and the Computer tab)..."); dlg_btn(d, 120, L"Back up settings only..."); dlg_btn(d, 121, L"Restore settings only..."); dlg_head(d, L"About"); dlg_btn(d, 122, L"About FileAngel..."); break;
     }
 }
 static int pick_color(COLORREF *c);
@@ -10232,7 +10271,7 @@ static void lw_build(Dlg *d) {
         dlg_btn(d, 295, L"Recolour ALL buttons with one colour..."); dlg_btn(d, 290, L"Reset all icons and colours to the built-in ones");
     } else if (d->tab == 3) {
         dlg_head(d, L"Command strip / ribbon - rearrange, add or remove buttons"); dlg_note(d, L"The command strip under the ribbon shows the buttons of the open ribbon tab. Pick a tab, click a button, then move or remove it. Add any command with the button below. (With many buttons, scroll the strip with the mouse wheel.)");
-        dlg_choice(d, 400, L"Ribbon tab", &g_lw.rbt, RIB_TABS, 10);
+        dlg_choice(d, 400, L"Ribbon tab", &g_lw.rbt, RIB_TABS, 11);
         { RBI it[RB_MAX]; int n = rb_items(g_lw.rbt, it); if (g_lw.rbsel >= n) g_lw.rbsel = -1;
           for (int i = 0; i < n; i++) { WCHAR sub[24]; wfmt(sub, 24, L"position %d", i + 1); dlg_item(d, 410 + i, it[i].label, sub, g_lw.rbsel == i); }
           if (g_lw.rbsel >= 0) { WCHAR h[100]; wfmt(h, 100, L"Selected: %ls", it[g_lw.rbsel].label); dlg_head(d, h); dlg_btn(d, 450, L"Move left"); dlg_btn(d, 451, L"Move right"); dlg_btn(d, 452, L"Move to the start"); dlg_btn(d, 453, L"Move to the end"); dlg_btn(d, 454, L"Remove this button from the tab"); } }
@@ -10327,14 +10366,29 @@ static void tb_repl_set(int kind, int cmd) {   /* a command takes the place of a
     cfg_save(); place_edits(); redraw();
 }
 static int g_pick_target;
-static void pick_build(Dlg *d) {
-    rb_pool_build(); dlg_head(d, g_pick_target ? L"Status bar buttons" : L"Toolbar buttons");
-    dlg_note(d, L"Click a command to add it or take it off again. Added toolbar buttons sit next to the standard ones and the rest of the toolbar moves over. You can also right-click any command strip button and choose Add to toolbar / Replace / Add to status bar.");
-    for (int i = 0; i < g_nrbpool; i++) { WCHAR k[16]; wfmt(k, 16, L"%d", rb_norm_id(g_rbpool[i].id)); int on = sl_find(g_pick_target ? &C.sb_cmds : &C.tb_cmds, k) >= 0; dlg_item(d, 100 + i, g_rbpool[i].label, on ? L"ON - click to remove" : L"click to add", on); }
+static int strip_has(int id) { RBI o[RB_MAX]; int n = rb_items(C.ribbon_tab, o); for (int i = 0; i < n; i++) if ((o[i].id & 0x3FFF) == (id & 0x3FFF)) return i + 1; return 0; }
+static void strip_toggle(int id) {   /* add the command to the open strip tab, or take it off again */
+    RBI o[RB_MAX]; int n = rb_items(C.ribbon_tab, o); int at = strip_has(id) - 1;
+    if (at >= 0) { for (int i = at; i < n - 1; i++) o[i] = o[i + 1]; n--; } else if (n < RB_MAX - 1) { rb_pool_build(); for (int i = 0; i < g_nrbpool; i++) if (g_rbpool[i].id == id) { o[n++] = g_rbpool[i]; break; } } else { toast(L"This tab is full"); return; }
+    rb_cust_set(C.ribbon_tab, o, n); cfg_save(); redraw();
 }
-static int pick_act(Dlg *d, Row *r, int id) { (void)d; if (!r) return id; if (id >= 100 && id < 100 + g_nrbpool) { int cmd = g_rbpool[id - 100].id; if (g_pick_target) sb_cmd_toggle(cmd); else tb_cmd_toggle(cmd); } return 0; }
+static void pick_build(Dlg *d) {
+    static const WCHAR *const tbn[8] = { L"Back", L"Forward", L"Up", L"Refresh", L"Theme (light / dark)", L"Open CMD", L"Settings", L"Menu" }; static const WCHAR *const sbn[2] = { L"Zoom slider", L"View buttons (details / icons / tiles)" };
+    rb_pool_build(); WCHAR ttl[120]; if (g_pick_target == 2) wfmt(ttl, 120, L"Buttons of the \"%ls\" tab", rib_name(C.ribbon_tab)); else scpy(ttl, 120, g_pick_target ? L"Status bar buttons" : L"Toolbar buttons"); dlg_head(d, ttl);
+    dlg_note(d, g_pick_target == 2 ? L"Click a command to add it to this tab (any command from the right-click menus and every other tab) or to take it off again." : L"Click a command to add it or take it off again. The standard buttons are listed first - switch them off or on too. Added toolbar buttons sit next to the standard ones and the rest of the toolbar moves over.");
+    if (g_pick_target == 0) for (int i = 0; i < 8; i++) { int on = !(C.tb_hide & (1 << i)); dlg_item(d, 200 + i, tbn[i], on ? L"standard button - ON, click to remove" : L"standard button - OFF, click to bring it back", on); }
+    if (g_pick_target == 1) for (int i = 0; i < 2; i++) { int on = !(C.sb_hide & (1 << i)); dlg_item(d, 300 + i, sbn[i], on ? L"standard - ON, click to remove" : L"standard - OFF, click to bring it back", on); }
+    for (int i = 0; i < g_nrbpool; i++) { int on; if (g_pick_target == 2) on = strip_has(g_rbpool[i].id) != 0; else { WCHAR k[16]; wfmt(k, 16, L"%d", rb_norm_id(g_rbpool[i].id)); on = sl_find(g_pick_target ? &C.sb_cmds : &C.tb_cmds, k) >= 0; } dlg_item(d, 400 + i, g_rbpool[i].label, on ? L"ON - click to remove" : L"click to add", on); }
+}
+static int pick_act(Dlg *d, Row *r, int id) {
+    (void)d; if (!r) return id;
+    if (id >= 200 && id < 208) { C.tb_hide ^= 1 << (id - 200); cfg_save(); place_edits(); redraw(); }
+    else if (id >= 300 && id < 302) { C.sb_hide ^= 1 << (id - 300); cfg_save(); redraw(); }
+    else if (id >= 400 && id < 400 + g_nrbpool) { int cmd = g_rbpool[id - 400].id; if (g_pick_target == 2) strip_toggle(cmd); else if (g_pick_target) sb_cmd_toggle(cmd); else tb_cmd_toggle(cmd); }
+    return 0;
+}
 static void pick_cmds(int target) {
-    g_pick_target = target; Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, target ? L"Status bar buttons" : L"Toolbar buttons"); d.w = px(560); d.h = px(680); d.build = pick_build; d.act = pick_act; dlg_foot(&d, 99, L"Close", 1); dlg_run(&d);
+    g_pick_target = target; Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, target == 2 ? L"Strip buttons" : target ? L"Status bar buttons" : L"Toolbar buttons"); d.w = px(580); d.h = px(700); d.build = pick_build; d.act = pick_act; dlg_foot(&d, 99, L"Close", 1); dlg_run(&d);
 }
 static void btn_ctx_run(int what, int cmd, int slot, const WCHAR *key, const WCHAR *title, int x, int y) {
     PMenu *m = pm_new(); pm_head(m, title);
@@ -10346,7 +10400,7 @@ static void btn_ctx_run(int what, int cmd, int slot, const WCHAR *key, const WCH
         if (what == 0) { pm_sep(mv); pm_add(mv, 2099, L"Toolbar (free button)", 0, 1); pm_sep(cp); pm_add(cp, 3099, L"Toolbar (free button)", 0, 1); }
         pm_sep(m); if (what == 0) { pm_add(m, 1010, L"Move left", 0, 1); pm_add(m, 1011, L"Move right", 0, 1); pm_add(m, 1012, L"Remove from this tab", 0, 1); } else pm_add(m, 1013, L"Remove this toolbar button", 0, 1);
         pm_add(m, 1020, L"Layout editor - rearrange all buttons...", 0, 1);
-        if (what == 0) { pm_sep(m); PMenu *tb = pm_sub(m, L"Add to toolbar"); pm_add(tb, 4000, L"New button at the end of the toolbar", 0, 1); pm_sep(tb); pm_add(tb, 4001, L"Replace the Up button", 0, 1); pm_add(tb, 4002, L"Replace the Refresh button", 0, 1); pm_add(tb, 4003, L"Replace the Menu button", 0, 1); pm_add(tb, 4004, L"Replace the Open CMD button", 0, 1); pm_add(tb, 4005, L"Replace the Settings button", 0, 1); pm_add(tb, 4006, L"Replace the Theme button", 0, 1); pm_add(m, 4100, L"Add to status bar", 0, 1); }
+        if (what == 0) { pm_sep(m); pm_add(m, 4200, L"Add a command to this tab...", 0, 1); PMenu *tb = pm_sub(m, L"Add to toolbar"); pm_add(tb, 4000, L"New button at the end of the toolbar", 0, 1); pm_sep(tb); pm_add(tb, 4001, L"Replace the Up button", 0, 1); pm_add(tb, 4002, L"Replace the Refresh button", 0, 1); pm_add(tb, 4003, L"Replace the Menu button", 0, 1); pm_add(tb, 4004, L"Replace the Open CMD button", 0, 1); pm_add(tb, 4005, L"Replace the Settings button", 0, 1); pm_add(tb, 4006, L"Replace the Theme button", 0, 1); pm_add(m, 4100, L"Add to status bar", 0, 1); }
     }
     POINT pt = { x, y }; ClientToScreen(S.hwnd, &pt); int c = pm_track(m, pt.x, pt.y); pm_free(m); if (!c) return;
     if (c == 1000) btn_icon_choose(key); else if (c == 1001) btn_icon_recolour(key); else if (c == 1002) btn_icon_reset(key);
@@ -10357,6 +10411,7 @@ static void btn_ctx_run(int what, int cmd, int slot, const WCHAR *key, const WCH
     else if (c == 4000) tb_cmd_toggle(cmd);
     else if (c >= 4001 && c <= 4006) { static const int KK[6] = { 2, 3, 4, 10, 11, 12 }; tb_repl_set(KK[c - 4001], rb_norm_id(cmd)); }
     else if (c == 4100) sb_cmd_toggle(cmd);
+    else if (c == 4200) pick_cmds(2);
     else if ((c >= 2000 && c < 2000 + RIB_N) || (c >= 3000 && c < 3000 + RIB_N) || c == 2099 || c == 3099) {
         int move = c < 3000, tgt = c % 1000; int r;
         if (tgt == 99) { r = 1; int used = 0; for (int k = 0; k < 8; k++) { WCHAR id[4]; wfmt(id, 4, L"L%d", k); LOv *o = lay_find(id, 0); if (o && !wcsncmp(o->path, L"cmd:", 4) && _wtoi(o->path + 4) == cmd) used = 1; } if (used) r = 0; else { int before = g_nov; lay_add_cmd_button(cmd); if (g_nov == before) r = -1; } }
@@ -10414,7 +10469,7 @@ static void fr_apply(Lay *L, int W, int H) {   /* called by do_layout: moves/res
         RECT nr = { (int)((long long)f->x * W / FPM), (int)((long long)f->y * H / FPM), (int)((long long)(f->x + f->w) * W / FPM), (int)((long long)(f->y + f->h) * H / FPM) };
         if (nr.right < nr.left + px(16)) nr.right = nr.left + px(16); if (nr.bottom < nr.top + px(12)) nr.bottom = nr.top + px(12);
         int dx = nr.left - r->left, dy = nr.top - r->top;
-        if (i == 0) { for (int k = 0; k < 10; k++) OffsetRect(&L->ribtab[k], dx, dy); OffsetRect(&L->ribcol, dx, dy); }   /* what sits inside a moved container moves with it */
+        if (i == 0) { for (int k = 0; k < 11; k++) OffsetRect(&L->ribtab[k], dx, dy); OffsetRect(&L->ribcol, dx, dy); }   /* what sits inside a moved container moves with it */
         if (i == FE_NAVBAR) { RECT *k2[] = { &L->back, &L->fwd, &L->up, &L->refresh, &L->menu, &L->setb, &L->cmdb, &L->osb, &L->addr, &L->search, &L->sub, &L->sdrop }; for (int k = 0; k < 12; k++) OffsetRect(k2[k], dx, dy); }
         *r = nr; if (i == FE_CONTENT) ovc = 1; if (i == FE_PREVIEW) ovp = 1;
     }
@@ -10621,7 +10676,7 @@ static void stage_icons(const WCHAR *stage, SL *list, const WCHAR *sub, int keye
 }
 static const WCHAR *FMB_EXTRA[2] = { L"game_icons", L"shortcut_icons" };   /* whole folders kept inside the .fmb as they are */
 static void backup_full(int restore, const WCHAR *pre) {
-    WCHAR f[MAX_PATH] = L"Files_backup.fmb"; if (pre) scpy(f, MAX_PATH, pre); OPENFILENAMEW o; memset(&o, 0, sizeof o); o.lStructSize = sizeof o; o.hwndOwner = g_dlg_top ? g_dlg_top : S.hwnd; o.lpstrFilter = L"Files backup (*.fmb)\0*.fmb\0Older backups (*.zip)\0*.zip\0All files\0*.*\0"; o.lpstrFile = f; o.nMaxFile = MAX_PATH; o.lpstrDefExt = L"fmb";
+    WCHAR f[MAX_PATH] = L"FileAngel_backup.fmb"; if (pre) scpy(f, MAX_PATH, pre); OPENFILENAMEW o; memset(&o, 0, sizeof o); o.lStructSize = sizeof o; o.hwndOwner = g_dlg_top ? g_dlg_top : S.hwnd; o.lpstrFilter = L"FileAngel backup (*.fmb)\0*.fmb\0Older backups (*.zip)\0*.zip\0All files\0*.*\0"; o.lpstrFile = f; o.nMaxFile = MAX_PATH; o.lpstrDefExt = L"fmb";
     WCHAR stage[MAX_PATH]; path_join(stage, MAX_PATH, CONFIG_DIR, restore ? L"restore_tmp" : L"bak_stage");
     if (!restore) {
         o.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST; if (!fm_getsave(&o)) return; if (!ext_in(PathFindExtensionW(f), L".fmb.zip.")) lstrcatW(f, L".fmb"); delete_tree(stage); CreateDirectoryW(stage, NULL);
@@ -10639,7 +10694,7 @@ static void backup_full(int restore, const WCHAR *pre) {
         delete_tree(stage); WCHAR m[160]; if (ok) wfmt(m, 160, L"Backup saved (settings, %d icon/font file(s) and %d shortcut(s))", ic.n, ns); toast(ok ? L"Full backup saved (settings, icons, fonts, shortcuts)" : L"Could not write the backup"); (void)m; return;
     }
     if (!pre) { o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST; if (!fm_getopen(&o)) return; } delete_tree(stage); CreateDirectoryW(stage, NULL); WCHAR msg[160] = L""; ex_own(f, stage, L"Reading the backup", msg);
-    WCHAR sj[MAX_PATH]; path_join(sj, MAX_PATH, stage, L"settings.json"); if (!path_exists(sj)) { fm_msgbox(L"This file is not a Files backup (settings.json is missing).", L"Restore", MB_OK | MB_ICONWARNING); delete_tree(stage); return; }
+    WCHAR sj[MAX_PATH]; path_join(sj, MAX_PATH, stage, L"settings.json"); if (!path_exists(sj)) { fm_msgbox(L"This file is not a FileAngel backup (settings.json is missing).", L"Restore", MB_OK | MB_ICONWARNING); delete_tree(stage); return; }
     if (fm_msgbox(L"Restore this backup? Your current settings, icons and shortcuts will be replaced.", L"Restore backup", MB_YESNO | MB_ICONQUESTION) != IDYES) { delete_tree(stage); return; }
     if (!CopyFileW(sj, CONFIG_PATH, FALSE)) { toast(L"Could not restore settings"); delete_tree(stage); return; } cfg_load();
     WCHAR idir[MAX_PATH], fdir[MAX_PATH]; path_join(idir, MAX_PATH, CONFIG_DIR, L"icons"); path_join(fdir, MAX_PATH, CONFIG_DIR, L"fonts"); CreateDirectoryW(idir, NULL); CreateDirectoryW(fdir, NULL);
@@ -10657,8 +10712,8 @@ static void backup_full(int restore, const WCHAR *pre) {
 static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
     static volatile LONG once; if (InterlockedExchange(&once, 1)) return EXCEPTION_EXECUTE_HANDLER;
     fm_log("CRASH code=%08lx addr=%p safe=%d", (unsigned long)ep->ExceptionRecord->ExceptionCode, ep->ExceptionRecord->ExceptionAddress, g_safe);
-    if (g_viewer) { MessageBoxW(NULL, L"Files Viewer hit an unexpected problem while drawing this file and will close.\nYour files are not affected. Try \"Open in Viewer\" again, or preview the file in the main Files app.", L"Files Viewer", MB_OK | MB_ICONWARNING | MB_TOPMOST); ExitProcess(1); }
-    if (!g_safe) { MessageBoxW(NULL, L"Files hit an unexpected problem and will restart in safe mode (no thumbnails or previews).\nYour settings and files are not affected.", L"Files(Winlator/Wine)", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+    if (g_viewer) { MessageBoxW(NULL, L"FileAngel Viewer hit an unexpected problem while drawing this file and will close.\nYour files are not affected. Try \"Open in Viewer\" again, or preview the file in the main Files app.", L"FileAngel Viewer", MB_OK | MB_ICONWARNING | MB_TOPMOST); ExitProcess(1); }
+    if (!g_safe) { MessageBoxW(NULL, L"FileAngel hit an unexpected problem and will restart in safe mode (no thumbnails or previews).\nYour settings and files are not affected.", L"FileAngel", MB_OK | MB_ICONWARNING | MB_TOPMOST);
         WCHAR exe[MAX_PATH], cmd[MAX_PATH + 24]; GetModuleFileNameW(NULL, exe, MAX_PATH); wfmt(cmd, MAX_PATH + 24, L"\"%ls\" --safe", exe); if (g_mtx) CloseHandle(g_mtx);
         STARTUPINFOW si; memset(&si, 0, sizeof si); si.cb = sizeof si; PROCESS_INFORMATION pi; memset(&pi, 0, sizeof pi); if (CreateProcessW(NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) { CloseHandle(pi.hProcess); CloseHandle(pi.hThread); } }
     ExitProcess(1); return EXCEPTION_EXECUTE_HANDLER;
@@ -10671,16 +10726,16 @@ static void choose_video_player(void) {
 /* ---- stand-alone Viewer: FilesViewer_x86/x64.exe, or the main exe started with --viewer <file> ---- */
 static int viewer_pick(WCHAR *path) {
     WCHAR full[MAX_PATH] = L""; if (path[0] && GetFullPathNameW(path, MAX_PATH, full, NULL) && path_exists(full) && !dir_exists(full)) { scpy(path, MAX_PATH, full); return 1; }
-    WCHAR f[MAX_PATH] = L""; OPENFILENAMEW o; memset(&o, 0, sizeof o); o.lStructSize = sizeof o; o.lpstrFilter = L"All files\0*.*\0"; o.lpstrFile = f; o.nMaxFile = MAX_PATH; o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR; o.lpstrTitle = L"Files Viewer - choose a file to view";
+    WCHAR f[MAX_PATH] = L""; OPENFILENAMEW o; memset(&o, 0, sizeof o); o.lStructSize = sizeof o; o.lpstrFilter = L"All files\0*.*\0"; o.lpstrFile = f; o.nMaxFile = MAX_PATH; o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR; o.lpstrTitle = L"FileAngel Viewer - choose a file to view";
     if (!fm_getopen(&o)) return 0; scpy(path, MAX_PATH, f); return 1;
 }
 static void viewer_start(void) {
     C.show_preview = 1; preview_update();
-    if (g_pv.kind == PK_ERROR && g_pv.big && MessageBoxW(NULL, L"This file is very large. Opening it can be slow and use a lot of memory.\nLoad it anyway?", L"Files Viewer", MB_YESNO | MB_ICONQUESTION) == IDYES) { g_force_big = 1; preview_update(); g_force_big = 0; }
+    if (g_pv.kind == PK_ERROR && g_pv.big && MessageBoxW(NULL, L"This file is very large. Opening it can be slow and use a lot of memory.\nLoad it anyway?", L"FileAngel Viewer", MB_YESNO | MB_ICONQUESTION) == IDYES) { g_force_big = 1; preview_update(); g_force_big = 0; }
     if (g_pv.kind >= PK_TEXT && g_pv.kind <= PK_ARCHIVE) { pv_open_full(); if (g_fullwnd) return; }
     WCHAR m[1400]; if (g_pv.kind == PK_ERROR) wfmt(m, 1400, L"%ls\n\n%ls", base_name(g_vfile), g_pv.err);
     else { wfmt(m, 1400, L"%ls\n\nThere is no graphic preview for this kind of file. Details:\n", base_name(g_vfile)); for (int i = 0; i < g_pinfo.n; i++) { WCHAR l[300]; wfmt(l, 300, L"\n%ls: %ls", g_pinfo.k[i], g_pinfo.v[i]); if (lstrlenW(m) + lstrlenW(l) < 1390) lstrcatW(m, l); } }
-    MessageBoxW(NULL, m, L"Files Viewer", MB_OK | MB_ICONINFORMATION); DestroyWindow(S.hwnd);
+    MessageBoxW(NULL, m, L"FileAngel Viewer", MB_OK | MB_ICONINFORMATION); DestroyWindow(S.hwnd);
 }
 static void open_in_viewer(const WCHAR *file) {
     WCHAR exe[MAX_PATH], dir[MAX_PATH], v[MAX_PATH], cmd[2 * MAX_PATH + 40]; GetModuleFileNameW(NULL, exe, MAX_PATH); parent_of(exe, dir);
@@ -10931,7 +10986,7 @@ static int gs_peek(const WCHAR *file, const WCHAR *stage) {   /* reads ONLY the 
     arc_free(&a); CloseHandle(f.h); return ok;
 }
 static void gs_restore_zip(const WCHAR *file, const GsMan *m, int *okc, int *badc) {   /* straight from the .gs into the original folders; every existing file is replaced (read-only too) */
-    Rd r; FRd f; if (frd_open(&r, &f, file)) { (*badc)++; return; } FArc a; if (zip_open(&a, &r)) { CloseHandle(f.h); (*badc)++; return; } int hit[16]; memset(hit, 0, sizeof hit);
+    Rd r; FRd f; if (frd_open(&r, &f, file)) { (*badc)++; return; } FArc a; if (zip_open(&a, &r)) { CloseHandle(f.h); (*badc)++; return; } int hit[16]; memset(hit, 0, sizeof hit); hlog_begin(HK_GAME, base_name(file));
     { u64 tk = 0; for (int i = 0; i < a.n; i++) tk += pg_kb(a.e[i].size) + 1; pg_total((LONG)(tk ? tk : 1)); }
     for (int i = 0; i < a.n; i++) {
         if (g_pg.cancel) break; WCHAR w[700]; MultiByteToWideChar(CP_UTF8, 0, a.e[i].name, -1, w, 700); for (WCHAR *c = w; *c; c++) if (*c == '\\') *c = '/'; int wl = lstrlenW(w); int isd = a.e[i].isdir; while (wl > 0 && w[wl - 1] == '/') { w[--wl] = 0; isd = 1; }
@@ -10940,9 +10995,9 @@ static void gs_restore_zip(const WCHAR *file, const GsMan *m, int *okc, int *bad
             hit[k] = 1; pg_item(base_name(dest)); pg_add(1);
             if (isd) { WCHAR d2[MAX_PATH + 8]; wfmt(d2, MAX_PATH + 8, L"%ls\\x", dest); ensure_dirs(d2); CreateDirectoryW(dest, NULL); break; }
             { WCHAR d2[MAX_PATH + 8]; scpy(d2, MAX_PATH, dest); ensure_dirs(d2); } DWORD at = GetFileAttributesW(dest); if (at != INVALID_FILE_ATTRIBUTES && (at & (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM))) SetFileAttributesW(dest, FILE_ATTRIBUTE_NORMAL);
-            u8 *d = NULL; size_t n = 0; int rc = zip_read_entry(&a, i, &d, &n, 1u << 30); int good = rc == 0 && write_file_w(dest, d ? d : (const u8 *)"", d ? n : 0) == 0; free(d); if (good) (*okc)++; else { (*badc)++; pg_err(L"Could not restore this file", dest, 0); } pg_addb(a.e[i].size); break; } }
+            u8 *d = NULL; size_t n = 0; int rc = zip_read_entry(&a, i, &d, &n, 1u << 30); int good = rc == 0 && (hlog_replace_file(dest), write_file_w(dest, d ? d : (const u8 *)"", d ? n : 0) == 0); free(d); if (good) (*okc)++; else { (*badc)++; pg_err(L"Could not restore this file", dest, 0); } pg_addb(a.e[i].size); break; } }
     for (int k = 0; k < m->np; k++) if (!hit[k]) (*badc)++;
-    arc_free(&a); CloseHandle(f.h);
+    hlog_end(); arc_free(&a); CloseHandle(f.h);
 }
 static int gs_force_copy(const WCHAR *src, const WCHAR *dst) {   /* overwrite everything, including read-only files; folders are merged */
     DWORD a = GetFileAttributesW(src); if (a == INVALID_FILE_ATTRIBUTES) return 0;
@@ -11247,7 +11302,7 @@ static void reveal_file(const WCHAR *file) {   /* shows the file's folder in Fil
 }
 static struct { WCHAR file[MAX_PATH]; int icons, shortcuts, settings; u64 size; WCHAR date[40]; } g_fb;
 static void fb_build(Dlg *d) {
-    WCHAR b[120]; dlg_head(d, L"Files backup"); dlg_kv(d, L"File", base_name(g_fb.file)); if (g_fb.date[0]) dlg_kv(d, L"Saved on", g_fb.date);
+    WCHAR b[120]; dlg_head(d, L"FileAngel backup"); dlg_kv(d, L"File", base_name(g_fb.file)); if (g_fb.date[0]) dlg_kv(d, L"Saved on", g_fb.date);
     wfmt(b, 120, L"%I64u KB", (unsigned long long)(g_fb.size >> 10)); dlg_kv(d, L"Size", b); dlg_kv(d, L"Settings", g_fb.settings ? L"included" : L"missing");
     wfmt(b, 120, L"%d", g_fb.icons); dlg_kv(d, L"Custom icons / fonts", b); wfmt(b, 120, L"%d", g_fb.shortcuts); dlg_kv(d, L"Shortcuts", b);
     dlg_note(d, L"Restore replaces your current settings, icons, fonts and shortcuts with the ones in this backup. Backup again saves your current settings, icons and shortcuts into a backup file (this file's name is suggested).");
@@ -11257,8 +11312,8 @@ static void fmb_open(const WCHAR *file) {
     if (!path_exists(file)) { toast(L"The backup file was not found"); return; }
     memset(&g_fb, 0, sizeof g_fb); scpy(g_fb.file, MAX_PATH, file); WIN32_FILE_ATTRIBUTE_DATA ad; if (GetFileAttributesExW(file, GetFileExInfoStandard, &ad)) { g_fb.size = ((u64)ad.nFileSizeHigh << 32) | ad.nFileSizeLow; SYSTEMTIME st; FILETIME lf; FileTimeToLocalFileTime(&ad.ftLastWriteTime, &lf); FileTimeToSystemTime(&lf, &st); wfmt(g_fb.date, 40, L"%04d-%02d-%02d %02d:%02d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute); }
     { Rd r; FRd f; FArc a; if (!frd_open(&r, &f, file)) { if (!zip_open(&a, &r)) { for (int i = 0; i < a.n; i++) { const char *n = a.e[i].name; if (a.e[i].isdir) continue; if (!_stricmp(n, "settings.json")) g_fb.settings = 1; else if (!_strnicmp(n, "icons/", 6) || !_strnicmp(n, "fonts/", 6) || !_strnicmp(n, "btnicons/", 9)) g_fb.icons++; else if (!_strnicmp(n, "shortcuts/", 10)) g_fb.shortcuts++; } arc_free(&a); } CloseHandle(f.h); } }
-    if (!g_fb.settings) { fm_msgbox(L"This is not a Files backup (.fmb): it has no settings.", L"Files backup", MB_OK | MB_ICONWARNING); return; }
-    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"Files backup"); d.w = px(680); d.h = px(460); d.build = fb_build; d.act = fb_act; dlg_foot(&d, 1, L"Restore", 1); dlg_foot(&d, 2, L"Backup again", 0); dlg_foot(&d, 3, L"Cancel", 0);
+    if (!g_fb.settings) { fm_msgbox(L"This is not a FileAngel backup (.fmb): it has no settings.", L"FileAngel backup", MB_OK | MB_ICONWARNING); return; }
+    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"FileAngel backup"); d.w = px(680); d.h = px(460); d.build = fb_build; d.act = fb_act; dlg_foot(&d, 1, L"Restore", 1); dlg_foot(&d, 2, L"Backup again", 0); dlg_foot(&d, 3, L"Cancel", 0);
     int rc = dlg_run(&d); if (rc == 1) backup_full(1, file); else if (rc == 2) backup_full(0, file);
 }
 static void pkg_open(const WCHAR *file) {
@@ -11501,7 +11556,12 @@ static void av_extract_selected_ex(int mode) {   /* 0 extract, 1 copy to folder 
     start_extract_ex(arc, dest, 0, sel, g_av.a.n, &names); sl_clear(&names); free(names.v);
 }
 static void av_extract_selected(void) { av_extract_selected_ex(0); }
-static void av_new_tab(const WCHAR *archive) { WCHAR p[MAX_PATH]; av_make(p, archive, L""); new_tab(p); }
+static void av_new_tab(const WCHAR *archive) {   /* open the archive as a folder in a NEW tab (checked first, so a dead empty tab is never created) */
+    if (!archive || !archive[0] || !path_exists(archive)) { toast(L"Archive not found"); return; }
+    if (S.ntabs >= FM_MAXTABS) { toast(L"Too many tabs"); return; }
+    if (!av_load(archive)) { toast(L"Cannot read this archive (7z / rar / tar need 7-Zip or WinRAR installed)"); return; }
+    WCHAR p[MAX_PATH]; av_make(p, archive, L""); new_tab(p); curtab()->scroll = 0; redraw();
+}
 static void av_open_item(Item *it) {
     if (!it) return; if (it->dir) { navigate(it->path, 1); return; }
     WCHAR arc[MAX_PATH], inner[MAX_PATH]; av_split(it->path, arc, inner); if (!g_av.ready || wcscmp(g_av.arc, arc)) av_load(arc); if (!g_av.ok || it->ord < 0 || it->ord >= g_av.a.n) { toast(L"Cannot read this archive"); return; }
@@ -11537,7 +11597,7 @@ static void av_cmd(int id) {
     else if (id == CMD_ARC_NEWTAB) av_new_tab(arc);
 }
 static int av_cmd_blocked(int id) {   /* commands that would act on real files: not available inside an archive */
-    switch (id) { case CMD_BATCHREN: case CMD_PASTE: case CMD_DELETE: case CMD_DELETE_PERM: case CMD_RENAME: case CMD_NEWFOLDER: case CMD_NEWFILE: case CMD_COPYPATH: case CMD_PROPS: case CMD_OPENWITH: case CMD_ADMIN: case CMD_SHORTCUT: case CMD_SHORTCUT_HERE:
+    switch (id) { case CMD_LOCK: case CMD_BATCHREN: case CMD_PASTE: case CMD_DELETE: case CMD_DELETE_PERM: case CMD_RENAME: case CMD_NEWFOLDER: case CMD_NEWFILE: case CMD_COPYPATH: case CMD_PROPS: case CMD_OPENWITH: case CMD_ADMIN: case CMD_SHORTCUT: case CMD_SHORTCUT_HERE:
     case CMD_EXTRACT_HERE: case CMD_EXTRACT_NAME: case CMD_EXTRACT_TO: case CMD_EXTRACT_MENU: case CMD_COMPRESS_ZIP: case CMD_COMPRESS_TAR: case CMD_COMPRESS_TGZ: case CMD_COMPRESS_7Z: case CMD_COMPRESS_RAR: case CMD_FOLDERCOLOR: case CMD_SETICON: case CMD_CLEARICON:
     case CMD_SETICON_EXT: case CMD_PIN: case CMD_FAVTOGGLE: case CMD_QUICKTOGGLE: case CMD_OPEN_VIEWER: return 1; } return 0;
 }
@@ -12130,6 +12190,7 @@ static void item_menu(int x, int y) {
     Tab *t = curtab(); Item *f = focus_item(t); if (!f) return; if (av_is(t->path)) { av_item_menu(x, y); return; } PMenu *m = pm_new(); int ns = sel_count(t, NULL); int real = f->kind != 1;
     if (!wcscmp(t->path, L"::trash")) { pm_add(m, CMD_RESTORE_TRASH, L"Restore", 0, 1); pm_add(m, CMD_DELETE_PERM, L"Delete permanently", 0, 1); pm_sep(m); pm_add(m, CMD_EMPTY_TRASH, L"Empty Recycle Bin", 0, 1); pm_add(m, CMD_PROPS, L"Properties", 0, ns == 1); popup_at(m, x, y); pm_free(m); return; }
     if (!wcscmp(t->path, L"::winlator")) { pm_add(m, CMD_WLB_OPEN, L"Open / Restore backup", 0, ns == 1); pm_sep(m); pm_add(m, CMD_WLB_BACKUP, L"Backup containers...", 0, 1); pm_add(m, CMD_WLB_BROWSE, L"Browse for a .wcb file...", 0, 1); pm_sep(m); pm_add(m, CMD_WLB_ICON, L"Change backup icon...", 0, ns == 1); pm_add(m, CMD_RENAME, L"Rename", 0, ns == 1); pm_add(m, CMD_WLB_REMOVE, L"Remove from list", 0, 1); pm_sep(m); pm_add(m, CMD_PROPS, L"Properties", 0, ns == 1); popup_at(m, x, y); pm_free(m); return; }
+    if (!wcscmp(t->path, L"::rules")) { pm_add(m, CMD_RULE_OPEN, L"Open (run / edit / cancel)", 0, ns == 1); pm_add(m, CMD_RULE_RUN, L"Run now (preview first)", 0, ns == 1); pm_sep(m); pm_add(m, CMD_RULE_ADD, L"Add rule...", 0, 1); pm_add(m, CMD_HIST_RULE, L"History (undo)...", 0, 1); pm_add(m, CMD_DELETE, L"Delete rule", 0, ns >= 1); pm_sep(m); pm_add(m, CMD_REFRESH, L"Refresh", 0, 1); popup_at(m, x, y); pm_free(m); return; }
     if (!wcscmp(t->path, L"::games")) { pm_add(m, CMD_GAME_OPENGS, L"Open .gs (Backup / Restore)", 0, ns == 1); pm_add(m, CMD_OPEN, L"Open save folder", 0, 1); pm_sep(m); pm_add(m, CMD_GAME_BACKUP, L"Backup New Save...", 0, 1); pm_add(m, CMD_GAME_RESTORE, L"Open a .gs file...", 0, 1); pm_sep(m); pm_add(m, CMD_GAME_ICON, L"Change game icon...", 0, ns == 1); pm_add(m, CMD_GAME_ADDPATH, L"Add save folder/files...", 0, ns == 1); pm_add(m, CMD_RENAME, L"Rename", 0, ns == 1); pm_add(m, CMD_GAME_REMOVE, L"Remove from list", 0, 1); pm_sep(m); pm_add(m, CMD_GAME_ADD, L"Add game...", 0, 1); pm_add(m, CMD_PROPS, L"Properties", 0, ns == 1); popup_at(m, x, y); pm_free(m); return; }
     if (!wcscmp(t->path, L"::apps")) { pm_add(m, CMD_OPEN, L"Open", 0, 1); if (C.admin_menu) pm_add(m, CMD_ADMIN, L"Run as administrator", 0, 1); pm_sep(m); pm_add(m, CMD_APP_UP, L"Move up", 0, 1); pm_add(m, CMD_APP_DOWN, L"Move down", 0, 1); pm_add(m, CMD_APP_TOP, L"Move to top", 0, 1); pm_sep(m); pm_add(m, CMD_APP_REMOVE, L"Remove from this list", 0, 1);
         pm_add(m, CMD_SHORTCUT, L"Create shortcut on Desktop", 0, 1); pm_add(m, CMD_PROPS, L"Properties", 0, ns == 1); pm_sep(m); pm_add(m, CMD_APP_ADD, L"Add application...", 0, 1); pm_add(m, CMD_APP_RESET, L"Reset the list", 0, 1); popup_at(m, x, y); pm_free(m); return; } int arc = !f->dir && arc_kind_of(f->path) != ARC_NONE && !ext_in(f->path, L".docx.xlsx.pptx.");
@@ -12137,7 +12198,7 @@ static void item_menu(int x, int y) {
     if (real) {
         if (arc) { add_extract_menu(pm_sub(m, L"Extract"), 1); mi(m, CMD_BROWSE_ARC, L"Open as folder (browse the archive)", 0, 1); }
         add_compress_menu(pm_sub(m, L"Compress to")); pm_sep(m); mi(m, CMD_CUT, L"Cut", 0, 1); mi(m, CMD_COPY, L"Copy", 0, 1); mi(m, CMD_COPYPATH, L"Copy path", 0, ns == 1); pm_sep(m);
-        mi(m, CMD_RENAME, L"Rename", 0, ns == 1); mi(m, CMD_BATCHREN, L"Batch rename...", 0, ns >= 1); mi(m, CMD_DELETE, C.recycle ? L"Delete (to Recycle Bin)" : L"Delete", 0, 1); if (C.recycle) mi(m, CMD_DELETE_PERM, L"Delete permanently", 0, 1); pm_sep(m); mi(m, CMD_PIN, is_pinned(f) ? L"Unpin from top" : L"Pin to top", 0, 1);
+        mi(m, CMD_RENAME, L"Rename", 0, ns == 1); mi(m, CMD_BATCHREN, L"Batch rename...", 0, ns >= 1); mi(m, CMD_LOCK, L"Lock with password (.wel)...", 0, ns >= 1); mi(m, CMD_UNLOCK, L"Unlock (.wel)...", 0, ns >= 1); mi(m, CMD_DELETE, C.recycle ? L"Delete (to Recycle Bin)" : L"Delete", 0, 1); if (C.recycle) mi(m, CMD_DELETE_PERM, L"Delete permanently", 0, 1); pm_sep(m); mi(m, CMD_PIN, is_pinned(f) ? L"Unpin from top" : L"Pin to top", 0, 1);
         if (f->dir) { mi(m, CMD_QUICKTOGGLE, sl_find(&C.quick, f->path) >= 0 ? L"Unpin from Quick access" : L"Pin to Quick access", 0, 1); mi(m, CMD_FAVTOGGLE, sl_find(&C.favorites, f->path) >= 0 ? L"Remove from Favorites" : L"Add to Favorites", 0, 1); PMenu *c = pm_sub(m, L"Folder colour"); for (int i = 0; i < 12; i++) pm_swatch(c, CMD_COLOR0 + i, FOLDER_PAL_NAMES[i], RGB((FOLDER_PALETTE[i] >> 16) & 255, (FOLDER_PALETTE[i] >> 8) & 255, FOLDER_PALETTE[i] & 255), 0); pm_sep(c); mi(c, CMD_FOLDERCOLOR_CLEAR, L"Default colour", 0, 1); }
         PMenu *ic = pm_sub(m, L"Custom icon"); mi(ic, CMD_SETICON, L"For this item...", 0, 1); mi(ic, CMD_SETICON_EXT, L"For all files of this type...", 0, !f->dir); mi(ic, CMD_SETICON_DIR, L"For all folders...", 0, 1); pm_sep(ic); mi(ic, CMD_CLEARICON, L"Remove icon of this item", 0, 1); mi(ic, CMD_ICO_EXTREMOVE, L"Remove icon of all files of this type", 0, !f->dir); mi(ic, CMD_ICO_FOLDERRESET, L"Remove icon of all folders", 0, 1);
         pm_sep(m); mi(m, CMD_SHORTCUT, L"Create shortcut on Desktop", 0, 1); mi(m, CMD_SHORTCUT_HERE, L"Create shortcut here", 0, 1); pm_sep(m); mi(m, CMD_PROPS, L"Properties", 0, ns == 1);
@@ -12149,6 +12210,7 @@ static void blank_menu(int x, int y) {
     Tab *t = curtab(); int real = t->path[0] && !is_special(t->path); PMenu *m = pm_new(); int vm = view_mode();
     if (!wcscmp(t->path, L"::trash")) { pm_add(m, CMD_RESTORE_TRASH, L"Restore all items", 0, t->nv > 0); pm_add(m, CMD_EMPTY_TRASH, L"Empty Recycle Bin", 0, t->nv > 0); pm_sep(m); pm_add(m, CMD_REFRESH, L"Refresh", 0, 1); popup_at(m, x, y); pm_free(m); return; }
     if (!wcscmp(t->path, L"::winlator")) { pm_add(m, CMD_WLB_BACKUP, L"Backup containers...", 0, 1); pm_add(m, CMD_WLB_BROWSE, L"Browse for a .wcb file...", 0, 1); pm_add(m, CMD_GS_ASSOC, L"Open .gs / .wcb files with Files", 0, 1); pm_sep(m); pm_add(m, CMD_REFRESH, L"Refresh", 0, 1); popup_at(m, x, y); pm_free(m); return; }
+    if (!wcscmp(t->path, L"::rules")) { pm_add(m, CMD_RULE_ADD, L"Add rule...", 0, 1); pm_add(m, CMD_RULE_TPL, L"Rule templates...", 0, 1); pm_add(m, CMD_RULE_RUNALL, L"Run all rules that are on (preview first)", 0, t->n > 0); pm_add(m, CMD_HIST_RULE, L"History (undo)...", 0, 1); pm_add(m, CMD_RULE_FOLDER, L"Open the rules folder", 0, 1); pm_sep(m); pm_add(m, CMD_REFRESH, L"Refresh", 0, 1); popup_at(m, x, y); pm_free(m); return; }
     if (!wcscmp(t->path, L"::games")) { pm_add(m, CMD_GAME_ADD, L"Add game...", 0, 1); pm_add(m, CMD_GAME_BACKUP_ALL, L"Backup all games", 0, t->n > 0); pm_add(m, CMD_GAME_RESTORE, L"Open a .gs file...", 0, 1); pm_add(m, CMD_GS_ASSOC, L"Open .gs files with Files", 0, 1); pm_sep(m); pm_add(m, CMD_REFRESH, L"Refresh", 0, 1); popup_at(m, x, y); pm_free(m); return; }
     if (!wcscmp(t->path, L"::apps")) { pm_add(m, CMD_APP_ADD, L"Add application...", 0, 1); pm_add(m, CMD_APP_RESET, L"Reset the list", 0, 1); pm_sep(m); pm_add(m, CMD_REFRESH, L"Refresh", 0, 1); popup_at(m, x, y); pm_free(m); return; }
     PMenu *v = pm_sub(m, L"View"); mi(v, CMD_VDET, L"Details", vm == 0, 1); mi(v, CMD_VICON, L"Icons", vm == 1, 1); mi(v, CMD_VTILE, L"Tiles", vm == 2, 1); add_sort_menu(pm_sub(m, L"Sort by")); mi(v, CMD_VIEW_LOCK, L"Lock this folder's view", vl_find(t->path) >= 0, real); pm_sep(m);
@@ -12196,6 +12258,249 @@ static void extract_dest(int mode) {
     if (mode == 0) scpy(dest, MAX_PATH, par); else if (mode == 1) { WCHAR stem[MAX_PATH]; scpy(stem, MAX_PATH, base_name(f->path)); int l = lstrlenW(stem); if (l > 7 && !_wcsicmp(stem + l - 7, L".tar.gz")) stem[l - 7] = 0; else { WCHAR *e = PathFindExtensionW(stem); if (*e) *e = 0; } unique_name(par, stem, 1, dest, MAX_PATH); }
     else { if (!fm_shell_pick(S.hwnd, L"Extract to folder", dest, 1)) return; }
     start_extract(f->path, dest);
+}
+
+/* ---- FileAngel Lock (.wel): AES-256-CTR + HMAC-SHA256, keys from PBKDF2-HMAC-SHA256. The data key K is random; it is stored twice, wrapped by the password key and by the security-answers key ---- */
+typedef unsigned short WL;   /* UTF-16 unit */
+typedef struct { unsigned h[8]; unsigned long long len; unsigned char buf[64]; int n; } WSha;
+static const unsigned WSK[64] = {
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2 };
+static unsigned wrr(unsigned x, int n) { return (x >> n) | (x << (32 - n)); }
+static void wsha_block(WSha *c, const unsigned char *p) {
+    unsigned w[64], a, b, cc, d, e, f, g, h, t1, t2; int i;
+    for (i = 0; i < 16; i++) w[i] = ((unsigned)p[4 * i] << 24) | ((unsigned)p[4 * i + 1] << 16) | ((unsigned)p[4 * i + 2] << 8) | p[4 * i + 3];
+    for (i = 16; i < 64; i++) { unsigned s0 = wrr(w[i - 15], 7) ^ wrr(w[i - 15], 18) ^ (w[i - 15] >> 3), s1 = wrr(w[i - 2], 17) ^ wrr(w[i - 2], 19) ^ (w[i - 2] >> 10); w[i] = w[i - 16] + s0 + w[i - 7] + s1; }
+    a = c->h[0]; b = c->h[1]; cc = c->h[2]; d = c->h[3]; e = c->h[4]; f = c->h[5]; g = c->h[6]; h = c->h[7];
+    for (i = 0; i < 64; i++) { t1 = h + (wrr(e, 6) ^ wrr(e, 11) ^ wrr(e, 25)) + ((e & f) ^ (~e & g)) + WSK[i] + w[i]; t2 = (wrr(a, 2) ^ wrr(a, 13) ^ wrr(a, 22)) + ((a & b) ^ (a & cc) ^ (b & cc)); h = g; g = f; f = e; e = d + t1; d = cc; cc = b; b = a; a = t1 + t2; }
+    c->h[0] += a; c->h[1] += b; c->h[2] += cc; c->h[3] += d; c->h[4] += e; c->h[5] += f; c->h[6] += g; c->h[7] += h;
+}
+static void wsha_init(WSha *c) { static const unsigned iv[8] = { 0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19 }; memcpy(c->h, iv, sizeof iv); c->len = 0; c->n = 0; }
+static void wsha_add(WSha *c, const void *data, size_t n) {
+    const unsigned char *p = (const unsigned char *)data; c->len += n;
+    while (n) { size_t k = 64 - (size_t)c->n; if (k > n) k = n; memcpy(c->buf + c->n, p, k); c->n += (int)k; p += k; n -= k; if (c->n == 64) { wsha_block(c, c->buf); c->n = 0; } }
+}
+static void wsha_end(WSha *c, unsigned char out[32]) {
+    unsigned long long bits = c->len * 8; unsigned char pad = 0x80; wsha_add(c, &pad, 1); pad = 0; while (c->n != 56) wsha_add(c, &pad, 1);
+    unsigned char lb[8]; for (int i = 0; i < 8; i++) lb[i] = (unsigned char)(bits >> (56 - 8 * i)); wsha_add(c, lb, 8);
+    for (int i = 0; i < 8; i++) { out[4 * i] = (unsigned char)(c->h[i] >> 24); out[4 * i + 1] = (unsigned char)(c->h[i] >> 16); out[4 * i + 2] = (unsigned char)(c->h[i] >> 8); out[4 * i + 3] = (unsigned char)c->h[i]; }
+}
+typedef struct { WSha in, out; } WHmac;
+static void whmac_init(WHmac *h, const unsigned char *key, size_t kl) {
+    unsigned char k[64], ip[64], op[64]; memset(k, 0, 64); if (kl > 64) { WSha t; wsha_init(&t); wsha_add(&t, key, kl); wsha_end(&t, k); } else memcpy(k, key, kl);
+    for (int i = 0; i < 64; i++) { ip[i] = k[i] ^ 0x36; op[i] = k[i] ^ 0x5c; } wsha_init(&h->in); wsha_add(&h->in, ip, 64); wsha_init(&h->out); wsha_add(&h->out, op, 64);
+}
+static void whmac_add(WHmac *h, const void *d, size_t n) { wsha_add(&h->in, d, n); }
+static void whmac_end(WHmac *h, unsigned char out[32]) { unsigned char t[32]; wsha_end(&h->in, t); wsha_add(&h->out, t, 32); wsha_end(&h->out, out); }
+static void whmac_once(const unsigned char *key, size_t kl, const void *d, size_t n, unsigned char out[32]) { WHmac h; whmac_init(&h, key, kl); whmac_add(&h, d, n); whmac_end(&h, out); }
+static void wpbkdf2(const unsigned char *pw, size_t pl, const unsigned char *salt, size_t sl, unsigned iter, unsigned char out[32]) {
+    WHmac base; whmac_init(&base, pw, pl); unsigned char u[32], t[32], one[4] = { 0, 0, 0, 1 }; WHmac h = base; whmac_add(&h, salt, sl); whmac_add(&h, one, 4); whmac_end(&h, u); memcpy(t, u, 32);
+    for (unsigned i = 1; i < iter; i++) { h = base; whmac_add(&h, u, 32); whmac_end(&h, u); for (int k = 0; k < 32; k++) t[k] ^= u[k]; }
+    memcpy(out, t, 32);
+}
+static unsigned char WSB[256]; static int wsb_ok;
+static unsigned char wxt(unsigned char x) { return (unsigned char)((x << 1) ^ ((x & 0x80) ? 0x1B : 0)); }
+static void waes_tab(void) {
+    if (wsb_ok) return; unsigned char p = 1, q = 1;
+    do { p = (unsigned char)(p ^ (p << 1) ^ ((p & 0x80) ? 0x1B : 0)); q ^= (unsigned char)(q << 1); q ^= (unsigned char)(q << 2); q ^= (unsigned char)(q << 4); if (q & 0x80) q ^= 0x09;
+         unsigned char x = (unsigned char)(q ^ ((q << 1) | (q >> 7)) ^ ((q << 2) | (q >> 6)) ^ ((q << 3) | (q >> 5)) ^ ((q << 4) | (q >> 4))); WSB[p] = (unsigned char)(x ^ 0x63); } while (p != 1);
+    WSB[0] = 0x63; wsb_ok = 1;
+}
+typedef struct { unsigned char rk[240]; } WAes;
+static void waes_key(WAes *a, const unsigned char key[32]) {
+    waes_tab(); memcpy(a->rk, key, 32); unsigned char rcon = 1;
+    for (int i = 8; i < 60; i++) { unsigned char t[4]; memcpy(t, a->rk + 4 * (i - 1), 4);
+        if (i % 8 == 0) { unsigned char s = t[0]; t[0] = (unsigned char)(WSB[t[1]] ^ rcon); t[1] = WSB[t[2]]; t[2] = WSB[t[3]]; t[3] = WSB[s]; rcon = wxt(rcon); }
+        else if (i % 8 == 4) { for (int k = 0; k < 4; k++) t[k] = WSB[t[k]]; }
+        for (int k = 0; k < 4; k++) a->rk[4 * i + k] = (unsigned char)(a->rk[4 * (i - 8) + k] ^ t[k]); }
+}
+static void waes_enc(const WAes *a, const unsigned char in[16], unsigned char out[16]) {
+    unsigned char s[16], t[16]; int r, i, c; for (i = 0; i < 16; i++) s[i] = (unsigned char)(in[i] ^ a->rk[i]);
+    for (r = 1; r <= 14; r++) {
+        for (i = 0; i < 16; i++) s[i] = WSB[s[i]];
+        for (c = 0; c < 4; c++) for (i = 0; i < 4; i++) t[4 * c + i] = s[4 * ((c + i) & 3) + i];
+        if (r < 14) for (c = 0; c < 4; c++) { unsigned char *q = t + 4 * c, a0 = q[0], a1 = q[1], a2 = q[2], a3 = q[3], x = (unsigned char)(a0 ^ a1 ^ a2 ^ a3); q[0] = (unsigned char)(a0 ^ x ^ wxt((unsigned char)(a0 ^ a1))); q[1] = (unsigned char)(a1 ^ x ^ wxt((unsigned char)(a1 ^ a2))); q[2] = (unsigned char)(a2 ^ x ^ wxt((unsigned char)(a2 ^ a3))); q[3] = (unsigned char)(a3 ^ x ^ wxt((unsigned char)(a3 ^ a0))); }
+        for (i = 0; i < 16; i++) s[i] = (unsigned char)(t[i] ^ a->rk[16 * r + i]);
+    }
+    memcpy(out, s, 16);
+}
+typedef struct { WAes a; unsigned char ctr[16], ks[16]; int p; } WCtr;
+static void wctr_init(WCtr *c, const unsigned char key[32], const unsigned char nonce[16]) { waes_key(&c->a, key); memcpy(c->ctr, nonce, 16); c->p = 16; }
+static void wctr_crypt(WCtr *c, unsigned char *d, size_t n) {
+    for (size_t i = 0; i < n; i++) { if (c->p == 16) { waes_enc(&c->a, c->ctr, c->ks); for (int k = 15; k >= 0; k--) if (++c->ctr[k]) break; c->p = 0; } d[i] ^= c->ks[c->p++]; }
+}
+/* ---- container ---- */
+#define WEL_MAGIC "FAWEL001"
+#define WEL_ITER 100000u
+typedef struct { int (*wr)(void *, const void *, size_t); void *cx; } WelSink;
+typedef struct { size_t (*rd)(void *, void *, size_t); void *cx; } WelSrc;
+static size_t wl_len(const WL *s) { size_t n = 0; while (s && s[n]) n++; return n; }
+static void wel_keys(const unsigned char K[32], unsigned char kenc[32], unsigned char kmac[32]) { whmac_once(K, 32, "enc", 3, kenc); whmac_once(K, 32, "mac", 3, kmac); }
+static void wel_pad(const WL *secret, const unsigned char salt[16], unsigned iter, unsigned char pad[32]) {   /* the wrapping pad made from a password / the answers */
+    unsigned char dk[32]; wpbkdf2((const unsigned char *)secret, wl_len(secret) * 2, salt, 16, iter, dk); whmac_once(dk, 32, "wrap", 4, pad);
+}
+typedef struct { WCtr c; WHmac mac; WelSink sk; } WelEnc;
+/* rnd: 128 random bytes (K 32, salt_pw 16, salt_ans 16, nonce 16, spare wrap for "no questions" 32, spare 16) */
+static int wel_enc_begin(WelEnc *e, WelSink sk, const WL *pw, const WL *ans, int nq, const WL *const *qs, const unsigned char rnd[128]) {
+    unsigned char hb[1100]; int n = 0, i; const unsigned char *K = rnd, *sp = rnd + 32, *sa = rnd + 48, *nonce = rnd + 64; unsigned char pad[32], kenc[32], kmac[32];
+    memcpy(hb + n, WEL_MAGIC, 8); n += 8; hb[n++] = (unsigned char)WEL_ITER; hb[n++] = (unsigned char)(WEL_ITER >> 8); hb[n++] = (unsigned char)(WEL_ITER >> 16); hb[n++] = (unsigned char)(WEL_ITER >> 24);
+    memcpy(hb + n, sp, 16); n += 16; memcpy(hb + n, sa, 16); n += 16; memcpy(hb + n, nonce, 16); n += 16;
+    wel_pad(pw, sp, WEL_ITER, pad); for (i = 0; i < 32; i++) hb[n + i] = (unsigned char)(K[i] ^ pad[i]); n += 32;
+    if (nq > 0 && ans && ans[0]) { wel_pad(ans, sa, WEL_ITER, pad); for (i = 0; i < 32; i++) hb[n + i] = (unsigned char)(K[i] ^ pad[i]); } else { nq = 0; memcpy(hb + n, rnd + 80, 32); } n += 32;
+    whmac_once(K, 32, "verify", 6, hb + n); n += 32;
+    hb[n++] = (unsigned char)nq; for (i = 0; i < nq; i++) { size_t l = wl_len(qs[i]); if (l > 120) l = 120; hb[n++] = (unsigned char)l; hb[n++] = (unsigned char)(l >> 8); memcpy(hb + n, qs[i], l * 2); n += (int)(l * 2); }
+    wel_keys(K, kenc, kmac); wctr_init(&e->c, kenc, nonce); whmac_init(&e->mac, kmac, 32); whmac_add(&e->mac, hb, (size_t)n); e->sk = sk; return sk.wr(sk.cx, hb, (size_t)n);
+}
+static int wel_enc_put(WelEnc *e, const unsigned char *p, size_t n) {
+    unsigned char b[4096]; while (n) { size_t k = n > sizeof b ? sizeof b : n; memcpy(b, p, k); wctr_crypt(&e->c, b, k); whmac_add(&e->mac, b, k); if (!e->sk.wr(e->sk.cx, b, k)) return 0; p += k; n -= k; } return 1;
+}
+static int wel_enc_end(WelEnc *e) { unsigned char t[32]; whmac_end(&e->mac, t); return e->sk.wr(e->sk.cx, t, 32); }
+typedef struct { WL q[3][121]; int nq; unsigned iter; unsigned char salt_pw[16], salt_ans[16], nonce[16], wrap_pw[32], wrap_ans[32], verify[32], hdr[1100]; int hlen; } WelHdr;
+static int wel_rd_all(WelSrc *s, unsigned char *p, size_t n) { return s->rd(s->cx, p, n) == n; }
+static int wel_read_header(WelSrc *s, WelHdr *h) {
+    unsigned char *b = h->hdr; int n = 0; memset(h->q, 0, sizeof h->q);
+    if (!wel_rd_all(s, b, 157)) return 0; n = 157; if (memcmp(b, WEL_MAGIC, 8)) return 0;
+    h->iter = (unsigned)b[8] | ((unsigned)b[9] << 8) | ((unsigned)b[10] << 16) | ((unsigned)b[11] << 24); if (h->iter < 1000 || h->iter > 5000000) return 0;
+    memcpy(h->salt_pw, b + 12, 16); memcpy(h->salt_ans, b + 28, 16); memcpy(h->nonce, b + 44, 16); memcpy(h->wrap_pw, b + 60, 32); memcpy(h->wrap_ans, b + 92, 32); memcpy(h->verify, b + 124, 32); h->nq = b[156]; if (h->nq > 3) return 0;
+    for (int i = 0; i < h->nq; i++) { if (!wel_rd_all(s, b + n, 2)) return 0; unsigned l = (unsigned)b[n] | ((unsigned)b[n + 1] << 8); n += 2; if (l > 120 || n + (int)l * 2 > (int)sizeof h->hdr) return 0; if (l && !wel_rd_all(s, b + n, l * 2)) return 0; memcpy(h->q[i], b + n, l * 2); h->q[i][l] = 0; n += (int)l * 2; }
+    h->hlen = n; return 1;
+}
+static int wel_ct_eq(const unsigned char *a, const unsigned char *b, int n) { unsigned char d = 0; for (int i = 0; i < n; i++) d |= (unsigned char)(a[i] ^ b[i]); return d == 0; }
+static int wel_unwrap(const WelHdr *h, const WL *secret, int by_answers, unsigned char K[32]) {
+    unsigned char pad[32], chk[32]; wel_pad(secret, by_answers ? h->salt_ans : h->salt_pw, h->iter, pad); const unsigned char *w = by_answers ? h->wrap_ans : h->wrap_pw;
+    for (int i = 0; i < 32; i++) K[i] = (unsigned char)(w[i] ^ pad[i]); whmac_once(K, 32, "verify", 6, chk); return wel_ct_eq(chk, h->verify, 32);
+}
+typedef struct { WCtr c; WHmac mac; WelSrc s; unsigned long long left; } WelDec;
+static void wel_dec_begin(WelDec *d, WelSrc s, const WelHdr *h, const unsigned char K[32], unsigned long long total) {
+    unsigned char kenc[32], kmac[32]; wel_keys(K, kenc, kmac); wctr_init(&d->c, kenc, h->nonce); whmac_init(&d->mac, kmac, 32); whmac_add(&d->mac, h->hdr, (size_t)h->hlen); d->s = s; d->left = total > (unsigned long long)h->hlen + 32 ? total - h->hlen - 32 : 0;
+}
+static int wel_dec_get(WelDec *d, unsigned char *out, size_t n) {
+    if ((unsigned long long)n > d->left) return 0; size_t got = 0; while (got < n) { size_t k = n - got > 4096 ? 4096 : n - got; if (d->s.rd(d->s.cx, out + got, k) != k) return 0; whmac_add(&d->mac, out + got, k); wctr_crypt(&d->c, out + got, k); got += k; } d->left -= n; return 1;
+}
+static int wel_dec_end(WelDec *d) { unsigned char t[32], tag[32]; if (d->left) return 0; if (d->s.rd(d->s.cx, tag, 32) != 32) return 0; whmac_end(&d->mac, t); return wel_ct_eq(t, tag, 32); }
+
+/* ---- FileAngel Lock - glue: files, folders, dialogs ---- */
+static void wel_random(unsigned char *p, int n) {
+    int ok = 0; typedef BOOLEAN (WINAPI *RGR)(PVOID, ULONG); HMODULE a = LoadLibraryW(L"advapi32.dll"); RGR f = a ? (RGR)GetProcAddress(a, "SystemFunction036") : NULL; if (f && f(p, (ULONG)n)) ok = 1;
+    if (!ok) { LARGE_INTEGER q; QueryPerformanceCounter(&q); unsigned x = (unsigned)q.LowPart ^ GetTickCount() ^ ((unsigned)GetCurrentProcessId() << 7); for (int i = 0; i < n; i++) { x = x * 1664525u + 1013904223u; x ^= (unsigned)GetTickCount() >> (i & 7); p[i] = (unsigned char)(x >> 17); } }
+}
+typedef struct { HANDLE h; } WFh;
+static int wel_w(void *cx, const void *p, size_t n) { const unsigned char *q = (const unsigned char *)p; DWORD w; while (n) { DWORD k = n > (1u << 20) ? (1u << 20) : (DWORD)n; if (!WriteFile(((WFh *)cx)->h, q, k, &w, NULL) || w != k) return 0; q += k; n -= k; } return 1; }
+static size_t wel_r(void *cx, void *p, size_t n) { DWORD g = 0; if (!ReadFile(((WFh *)cx)->h, p, (DWORD)n, &g, NULL)) return 0; return g; }
+static int wel_put(WelEnc *e, const void *p, size_t n) { return wel_enc_put(e, (const unsigned char *)p, n); }
+static int wel_hdr_entry(WelEnc *e, int type, const WCHAR *rel, unsigned long long size) {
+    unsigned char b[3]; size_t l = (size_t)lstrlenW(rel); if (l == 0 || l > 400) return 0; b[0] = (unsigned char)type; b[1] = (unsigned char)l; b[2] = (unsigned char)(l >> 8); if (!wel_put(e, b, 3) || !wel_put(e, rel, l * 2)) return 0;
+    if (type == 1) { unsigned char sb[8]; for (int i = 0; i < 8; i++) sb[i] = (unsigned char)(size >> (8 * i)); return wel_put(e, sb, 8); } return 1;
+}
+static int wel_pack_file(WelEnc *e, const WCHAR *full, const WCHAR *rel) {
+    HANDLE h = CreateFileW(full, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL); if (h == INVALID_HANDLE_VALUE) return 0;
+    LARGE_INTEGER sz; if (!GetFileSizeEx(h, &sz)) { CloseHandle(h); return 0; } int ok = wel_hdr_entry(e, 1, rel, (unsigned long long)sz.QuadPart); unsigned char *buf = (unsigned char *)malloc(65536); if (!buf) ok = 0;
+    unsigned long long left = (unsigned long long)sz.QuadPart; while (ok && left) { DWORD k = left > 65536 ? 65536 : (DWORD)left, g = 0; if (!ReadFile(h, buf, k, &g, NULL) || g != k) { ok = 0; break; } if (!wel_put(e, buf, g)) { ok = 0; break; } left -= g; }
+    free(buf); CloseHandle(h); return ok;
+}
+static int wel_pack_tree(WelEnc *e, const WCHAR *dir, const WCHAR *rel, int depth) {
+    if (depth > 40) return 1; WCHAR pat[MAX_PATH]; path_join(pat, MAX_PATH, dir, L"*"); WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(pat, &fd); if (h == INVALID_HANDLE_VALUE) return 1; int ok = 1;
+    do { if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue; WCHAR full[MAX_PATH], rl[460]; path_join(full, MAX_PATH, dir, fd.cFileName); wfmt(rl, 460, L"%ls\\%ls", rel, fd.cFileName);
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue; if (!wel_hdr_entry(e, 2, rl, 0) || !wel_pack_tree(e, full, rl, depth + 1)) { ok = 0; break; } }
+        else if (!wel_pack_file(e, full, rl)) { ok = 0; break; } } while (FindNextFileW(h, &fd)); FindClose(h); return ok;
+}
+static int wel_lock_one(const WCHAR *src, const WCHAR *pw, const WCHAR *ans, int nq, const WL *const *qs) {
+    WCHAR out[MAX_PATH], nm[MAX_PATH], par[MAX_PATH]; wfmt(nm, MAX_PATH, L"%ls.wel", base_name(src)); parent_of(src, par); path_join(out, MAX_PATH, par, nm);
+    if (path_exists(out)) { WCHAR u[MAX_PATH]; unique_name(par, nm, 0, u, MAX_PATH); scpy(out, MAX_PATH, u); }
+    HANDLE hf = CreateFileW(out, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL); if (hf == INVALID_HANDLE_VALUE) return 0;
+    unsigned char rnd[128]; wel_random(rnd, 128); WFh fh; fh.h = hf; WelSink sk; sk.wr = wel_w; sk.cx = &fh; WelEnc e;
+    int ok = wel_enc_begin(&e, sk, (const WL *)pw, (const WL *)ans, nq, qs, rnd);
+    if (ok) { if (dir_exists(src)) ok = wel_hdr_entry(&e, 2, base_name(src), 0) && wel_pack_tree(&e, src, base_name(src), 0); else ok = wel_pack_file(&e, src, base_name(src)); }
+    if (ok) { unsigned char z = 0; ok = wel_put(&e, &z, 1) && wel_enc_end(&e); }
+    CloseHandle(hf); if (!ok) DeleteFileW(out); memset(rnd, 0, sizeof rnd); return ok;
+}
+static int wel_safe_rel(const WCHAR *r) {
+    if (!r[0] || r[0] == '\\' || r[0] == '/' || wcschr(r, ':') || wcspbrk(r, L"*?\"<>|")) return 0;
+    for (const WCHAR *p = r; *p;) { const WCHAR *e = p; while (*e && *e != '\\' && *e != '/') e++; int l = (int)(e - p); if (l == 0 || (l == 1 && p[0] == '.') || (l == 2 && p[0] == '.' && p[1] == '.')) return 0; p = *e ? e + 1 : e; }
+    return 1;
+}
+static int wel_extract(const WCHAR *file, const WelHdr *h, const unsigned char K[32], const WCHAR *destdir, int *okc, int *skipped) {   /* 1 ok, 0 damaged, -1 data written but the integrity check failed */
+    HANDLE hf = CreateFileW(file, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL); if (hf == INVALID_HANDLE_VALUE) return 0; LARGE_INTEGER tot, pos; if (!GetFileSizeEx(hf, &tot)) { CloseHandle(hf); return 0; }
+    pos.QuadPart = h->hlen; SetFilePointerEx(hf, pos, NULL, FILE_BEGIN); WFh fh; fh.h = hf; WelSrc sr; sr.rd = wel_r; sr.cx = &fh; WelDec d; wel_dec_begin(&d, sr, h, K, (unsigned long long)tot.QuadPart);
+    WCHAR top_from[260], top_to[260]; top_from[0] = top_to[0] = 0; int ok = 1; unsigned char *buf = (unsigned char *)malloc(65536); if (!buf) { CloseHandle(hf); return 0; }
+    for (;;) {
+        unsigned char tb, lb[2]; if (!wel_dec_get(&d, &tb, 1)) { ok = 0; break; } if (tb == 0) break; if ((tb != 1 && tb != 2) || !wel_dec_get(&d, lb, 2)) { ok = 0; break; }
+        unsigned len = lb[0] | ((unsigned)lb[1] << 8); if (len == 0 || len > 400) { ok = 0; break; } WCHAR rel[420]; if (!wel_dec_get(&d, (unsigned char *)rel, len * 2)) { ok = 0; break; } rel[len] = 0;
+        unsigned long long size = 0; if (tb == 1) { unsigned char sb[8]; if (!wel_dec_get(&d, sb, 8)) { ok = 0; break; } for (int i = 7; i >= 0; i--) size = (size << 8) | sb[i]; }
+        int safe = wel_safe_rel(rel); WCHAR rel2[700], full[MAX_PATH]; rel2[0] = 0; full[0] = 0;
+        if (safe) { const WCHAR *sl = wcschr(rel, '\\'); if (!sl) sl = wcschr(rel, '/'); int tl = sl ? (int)(sl - rel) : lstrlenW(rel); WCHAR comp[260]; if (tl >= 260) safe = 0; else { memcpy(comp, rel, (size_t)tl * sizeof(WCHAR)); comp[tl] = 0;
+            if (!top_from[0]) { scpy(top_from, 260, comp); WCHAR t[MAX_PATH]; path_join(t, MAX_PATH, destdir, comp); if (path_exists(t)) { unique_name(destdir, comp, 1, t, MAX_PATH); scpy(top_to, 260, base_name(t)); } else scpy(top_to, 260, comp); }
+            if (!wcscmp(comp, top_from)) { wfmt(rel2, 700, L"%ls%ls", top_to, sl ? sl : L""); path_join(full, MAX_PATH, destdir, rel2); } else safe = 0; } }
+        if (tb == 2) { if (safe) SHCreateDirectoryExW(NULL, full, NULL); continue; }
+        HANDLE ho = INVALID_HANDLE_VALUE; if (safe) { WCHAR par[MAX_PATH]; parent_of(full, par); SHCreateDirectoryExW(NULL, par, NULL); ho = CreateFileW(full, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL); }
+        unsigned long long left = size; while (left) { size_t k = left > 65536 ? 65536 : (size_t)left; if (!wel_dec_get(&d, buf, k)) { ok = 0; break; } if (ho != INVALID_HANDLE_VALUE) { DWORD w; WriteFile(ho, buf, (DWORD)k, &w, NULL); } left -= k; }
+        if (ho != INVALID_HANDLE_VALUE) CloseHandle(ho); if (!ok) break; if (safe) (*okc)++; else (*skipped)++;
+    }
+    int r = ok ? (wel_dec_end(&d) ? 1 : -1) : 0; free(buf); CloseHandle(hf); return r;
+}
+static void wel_norm_answer(WCHAR *o, int cap, const WCHAR *a) {   /* case and outer spaces do not matter */
+    scpy(o, cap, a); int l = lstrlenW(o); while (l && o[l - 1] == ' ') o[--l] = 0; WCHAR *s = o; while (*s == ' ') s++; if (s != o) memmove(o, s, ((size_t)lstrlenW(s) + 1) * sizeof(WCHAR)); CharLowerBuffW(o, (DWORD)lstrlenW(o));
+}
+/* lock dialog */
+static struct { WCHAR pw[100], pw2[100], q[2][121], a[2][100]; int del, n; } g_wl;
+static void wll_build(Dlg *d) {
+    WCHAR b[300]; dlg_head(d, L"Lock with a password"); wfmt(b, 300, L"%d item(s) will be encrypted (AES-256) into .wel files. Without the password - or the answers to the security questions below - nobody can open them, not even FileAngel.", g_wl.n); dlg_note(d, b);
+    dlg_pass(d, 10, L"Password (at least 4 characters)", g_wl.pw, 100); dlg_pass(d, 11, L"Repeat the password", g_wl.pw2, 100);
+    dlg_head(d, L"Security questions (open it if you forget the password)"); dlg_note(d, L"Optional but recommended. The answers are not stored anywhere; they only unlock the key. Upper / lower case does not matter.");
+    dlg_text(d, 12, L"Question 1", g_wl.q[0], 120); dlg_pass(d, 13, L"Answer 1", g_wl.a[0], 100); dlg_text(d, 14, L"Question 2", g_wl.q[1], 120); dlg_pass(d, 15, L"Answer 2", g_wl.a[1], 100);
+    dlg_check(d, 16, L"Move the original to the Recycle Bin after locking", &g_wl.del);
+}
+static int wll_act(Dlg *d, Row *r, int id) {
+    (void)d; if (r) return 0; if (id != 1) return id;
+    if (lstrlenW(g_wl.pw) < 4) { toast(L"The password needs at least 4 characters"); return 0; } if (wcscmp(g_wl.pw, g_wl.pw2)) { toast(L"The two passwords are different"); return 0; }
+    int used = 0; for (int i = 0; i < 2; i++) { int hq = g_wl.q[i][0] != 0, ha = g_wl.a[i][0] != 0; if (hq != ha && (hq || ha)) { toast(L"Each security question needs an answer (or clear both)"); return 0; } if (hq && ha) used++; }
+    if (!used && fm_msgbox(L"No security question is set.\n\nIf you forget the password, the locked data can NEVER be opened again.\n\nLock anyway?", L"Lock", MB_YESNO | MB_ICONWARNING) != IDYES) return 0;
+    return 1;
+}
+static void wel_lock_cmd(void) {
+    Tab *t = curtab(); if (!t->path[0] || is_special(t->path) || av_is(t->path)) { toast(L"Open a real folder and select the files or folders to lock"); return; }
+    SL sl; memset(&sl, 0, sizeof sl); collect_sel(t, &sl); int n = 0; for (int i = 0; i < sl.n; i++) if (!ext_in(sl.v[i], L".wel.")) n++;
+    if (!n) { toast(L"Select the files or folders to lock first"); sl_clear(&sl); free(sl.v); return; }
+    memset(&g_wl, 0, sizeof g_wl); g_wl.n = n; g_wl.del = 1; scpy(g_wl.q[0], 121, L"What was the name of your first pet?"); scpy(g_wl.q[1], 121, L"In which city were you born?");
+    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"Lock (.wel)"); d.w = px(620); d.h = px(640); d.build = wll_build; d.act = wll_act; dlg_foot(&d, 1, L"Lock", 1); dlg_foot(&d, 2, L"Cancel", 0);
+    if (dlg_run(&d) == 1) {
+        WCHAR ans[260]; ans[0] = 0; const WL *qs[2]; int nq = 0; for (int i = 0; i < 2; i++) if (g_wl.q[i][0] && g_wl.a[i][0]) { WCHAR na[110]; wel_norm_answer(na, 110, g_wl.a[i]); if (nq) { WCHAR sep[2] = { 0x1F, 0 }; scat(ans, 260, sep); } scat(ans, 260, na); qs[nq++] = (const WL *)g_wl.q[i]; }
+        int ok = 0, fail = 0; HCURSOR oc = SetCursor(LoadCursorW(NULL, IDC_WAIT));
+        for (int i = 0; i < sl.n; i++) { if (ext_in(sl.v[i], L".wel.")) continue; if (wel_lock_one(sl.v[i], g_wl.pw, ans, nq, qs)) { ok++; if (g_wl.del) trash_put(sl.v[i]); } else fail++; }
+        SetCursor(oc); WCHAR m[160]; if (fail) wfmt(m, 160, L"Locked %d item(s), %d failed", ok, fail); else wfmt(m, 160, L"Locked %d item(s) - open the .wel file to unlock", ok); toast(m); reload(1);
+    }
+    memset(&g_wl, 0, sizeof g_wl); sl_clear(&sl); free(sl.v);
+}
+/* unlock dialog */
+static struct { WCHAR file[MAX_PATH], pw[100], a[3][100]; int forgot; WelHdr h; } g_wu;
+static void welu_build(Dlg *d) {
+    dlg_head(d, L"Unlock"); dlg_kv(d, L"File", base_name(g_wu.file));
+    if (!g_wu.forgot) { dlg_note(d, L"Type the password. Press Forgot password to use your security questions instead."); dlg_pass(d, 10, L"Password", g_wu.pw, 100); }
+    else { if (g_wu.h.nq == 0) dlg_note(d, L"This file was locked without security questions - only the password opens it."); else dlg_note(d, L"Answer your security questions (case does not matter):");
+           for (int i = 0; i < g_wu.h.nq; i++) { dlg_note(d, (const WCHAR *)g_wu.h.q[i]); dlg_pass(d, 11 + i, L"Your answer", g_wu.a[i], 100); } }
+}
+static int welu_act(Dlg *d, Row *r, int id) { (void)d; if (r) return 0; if (id == 3) { g_wu.forgot = !g_wu.forgot; return 0; } return id; }
+static void wel_unlock_ui(const WCHAR *file) {
+    memset(&g_wu, 0, sizeof g_wu); scpy(g_wu.file, MAX_PATH, file);
+    { HANDLE hf = CreateFileW(file, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); int ok = 0; if (hf != INVALID_HANDLE_VALUE) { WFh fh; fh.h = hf; WelSrc sr; sr.rd = wel_r; sr.cx = &fh; ok = wel_read_header(&sr, &g_wu.h); CloseHandle(hf); } if (!ok) { toast(L"This is not a valid .wel file"); return; } }
+    for (;;) {
+        Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"Unlock (.wel)"); d.w = px(580); d.h = px(420); d.build = welu_build; d.act = welu_act; dlg_foot(&d, 1, L"Unlock", 1); dlg_foot(&d, 3, g_wu.forgot ? L"Use the password" : L"Forgot password", 0); dlg_foot(&d, 2, L"Cancel", 0);
+        if (dlg_run(&d) != 1) break;
+        unsigned char K[32]; int good = 0;
+        if (!g_wu.forgot) good = wel_unwrap(&g_wu.h, g_wu.pw, 0, K);
+        else if (g_wu.h.nq > 0) { WCHAR ans[360]; ans[0] = 0; for (int i = 0; i < g_wu.h.nq; i++) { WCHAR na[110]; wel_norm_answer(na, 110, g_wu.a[i]); if (i) { WCHAR sep[2] = { 0x1F, 0 }; scat(ans, 360, sep); } scat(ans, 360, na); } good = wel_unwrap(&g_wu.h, (const WL *)ans, 1, K); }
+        if (!good) { toast(g_wu.forgot ? L"The answers are not right" : L"Wrong password"); continue; }
+        WCHAR dest[MAX_PATH]; parent_of(file, dest); int okc = 0, sk = 0; HCURSOR oc = SetCursor(LoadCursorW(NULL, IDC_WAIT)); int r = wel_extract(file, &g_wu.h, K, dest, &okc, &sk); SetCursor(oc); memset(K, 0, sizeof K);
+        WCHAR m[200]; if (r == 1) wfmt(m, 200, L"Unlocked %d file(s) next to the .wel file", okc); else if (r == -1) wfmt(m, 200, L"Unlocked %d file(s), but the integrity check failed - the .wel file may be damaged", okc); else scpy(m, 200, L"The .wel file is damaged and could not be unlocked completely");
+        toast(m); reload(1); break;
+    }
+    memset(&g_wu, 0, sizeof g_wu);
+}
+static void wel_unlock_cmd(void) {
+    Tab *t = curtab(); SL sl; memset(&sl, 0, sizeof sl); collect_sel(t, &sl); int done = 0; for (int i = 0; i < sl.n; i++) if (ext_in(sl.v[i], L".wel.")) { wel_unlock_ui(sl.v[i]); done++; }
+    if (!done) toast(L"Select a .wel file to unlock"); sl_clear(&sl); free(sl.v);
 }
 
 /* ---- batch rename: pattern, find & replace, prefix / suffix, counter, case, clean-up. Up to 100000 items at once; a live preview here and a separate window that lists every file and folder ---- */
@@ -12299,13 +12604,13 @@ static void br_build(Dlg *d) {
     if (g_br.n > 12) { wfmt(b, 300, L"... and %d more - see the separate window", g_br.n - 12); dlg_note(d, b); }
     if (g_br.conflicts) { wfmt(b, 300, L"%d name(s) would clash - change the pattern before renaming.", g_br.conflicts); dlg_note(d, b); }
 }
-static int br_act(Dlg *d, Row *r, int id) { if (r) { if (id == 40) { g_br.owner = d->hw; br_view(); } return 0; } if (id == 1) { if (g_br.conflicts) { toast(L"Some new names clash - change the pattern first"); return 0; } return 1; } return id; }
+static int br_act(Dlg *d, Row *r, int id) { if (r) { if (id == 40) { g_br.owner = d->hw; br_view(); } return 0; } if (id == 1) { if (g_br.conflicts) { toast(L"Some new names clash - change the pattern first"); return 0; } return 1; } if (id == 3) { show_history(HK_RENAME); return 0; } return id; }
 static void br_run(void) {
-    int n = g_br.n, ok = 0, fail = 0; char *tmp = (char *)calloc(n, 1); if (!tmp) return;
-    for (int i = 0; i < n; i++) { if (!wcscmp(base_name(g_br.s.v[i]), g_br.names + (size_t)i * BRN)) continue; WCHAR t[MAX_PATH + 24]; wfmt(t, MAX_PATH + 24, L"%ls.~br%d", g_br.s.v[i], i); if (MoveFileW(g_br.s.v[i], t)) tmp[i] = 1; else fail++; }
+    int n = g_br.n, ok = 0, fail = 0; char *tmp = (char *)calloc(n, 1); if (!tmp) return; { WCHAR ttl[100], pr0[MAX_PATH]; parent_of(g_br.s.v[0], pr0); wfmt(ttl, 100, L"Batch rename in %ls", base_name(pr0)[0] ? base_name(pr0) : pr0); hlog_begin(HK_RENAME, ttl); }
+    for (int i = 0; i < n; i++) { if (!wcscmp(base_name(g_br.s.v[i]), g_br.names + (size_t)i * BRN)) continue; WCHAR t[MAX_PATH + 24]; { WCHAR pr[MAX_PATH]; parent_of(g_br.s.v[i], pr); if (lstrlenW(pr) + 1 + lstrlenW(g_br.names + (size_t)i * BRN) >= MAX_PATH - 8) { fail++; continue; } } wfmt(t, MAX_PATH + 24, L"%ls.~br%d", g_br.s.v[i], i); if (MoveFileW(g_br.s.v[i], t)) tmp[i] = 1; else fail++; }
     for (int i = 0; i < n; i++) if (tmp[i]) { WCHAR t[MAX_PATH + 24], par[MAX_PATH], np[MAX_PATH]; wfmt(t, MAX_PATH + 24, L"%ls.~br%d", g_br.s.v[i], i); parent_of(g_br.s.v[i], par); path_join(np, MAX_PATH, par, g_br.names + (size_t)i * BRN);
-        if (MoveFileW(t, np)) ok++; else { MoveFileW(t, g_br.s.v[i]); fail++; } }
-    free(tmp); WCHAR m[120]; if (fail) wfmt(m, 120, L"Renamed %d item(s), %d failed", ok, fail); else wfmt(m, 120, L"Renamed %d item(s)", ok); toast(m); reload(1);
+        if (MoveFileW(t, np)) { ok++; hlog_add(0, g_br.s.v[i], np); } else { MoveFileW(t, g_br.s.v[i]); fail++; } }
+    hlog_end(); free(tmp); WCHAR m[120]; if (fail) wfmt(m, 120, L"Renamed %d item(s), %d failed", ok, fail); else wfmt(m, 120, L"Renamed %d item(s)", ok); toast(m); reload(1);
 }
 static void batch_rename(void) {
     Tab *t = curtab(); if (!t->path[0] || is_special(t->path) || av_is(t->path)) { toast(L"Open a real folder and select the items first"); return; }
@@ -12315,13 +12620,13 @@ static void batch_rename(void) {
     if (!g_br.isdir || !g_br.bad || !g_br.names) { toast(L"Not enough memory for this many items"); free(g_br.isdir); free(g_br.bad); free(g_br.names); sl_clear(&g_br.s); free(g_br.s.v); memset(&g_br, 0, sizeof g_br); return; }
     for (int i = 0; i < g_br.n; i++) g_br.isdir[i] = dir_exists(g_br.s.v[i]) ? 1 : 0;
     scpy(g_br.pat, 260, L"[N]"); g_br.start = 1; g_br.step = 1; g_br.digits = 2;
-    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"Batch rename"); d.w = px(640); d.h = px(720); d.build = br_build; d.act = br_act; dlg_foot(&d, 1, L"Rename", 1); dlg_foot(&d, 2, L"Cancel", 0);
+    Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"Batch rename"); d.w = px(640); d.h = px(720); d.build = br_build; d.act = br_act; dlg_foot(&d, 1, L"Rename", 1); dlg_foot(&d, 3, L"History", 0); dlg_foot(&d, 2, L"Cancel", 0);
     int res = dlg_run(&d); if (res == 1) br_run();
     free(g_br.isdir); free(g_br.bad); free(g_br.names); sl_clear(&g_br.s); free(g_br.s.v); memset(&g_br, 0, sizeof g_br);
 }
 /* ---- file rules (FilePipe style): rules pick files in source folders by type / name / size / age and move, copy or delete them.
    Every run is previewed first, logged, and the last run can be undone (move / copy). Stored in file_rules.txt + file_rules_history.txt ---- */
-typedef struct { WCHAR name[80], src[600], dst[MAX_PATH], exts[160], pat[120], excl[120]; int enabled, action, rec, minkb, maxkb, mind, maxd; } FrlRule;   /* action 0 move, 1 copy, 2 delete (Recycle Bin) */
+typedef struct { WCHAR name[80], src[600], dst[MAX_PATH], exts[160], pat[120], excl[120], file[MAX_PATH], note[400], icon[MAX_PATH]; int enabled, action, rec, minkb, maxkb, mind, maxd, sched, every, todh, todm; unsigned lastlo, lasthi; } FrlRule;   /* sched: 0 manual, 1 every N minutes, 2 when the app starts, 3 daily at a time */   /* action 0 move, 1 copy, 2 delete (Recycle Bin) */
 #define FRL_MAX 48
 static FrlRule g_frl[FRL_MAX]; static int g_nfrl, g_frl_loaded;
 typedef struct { WCHAR *s; int n, cap; } FrlBuf;
@@ -12343,23 +12648,151 @@ static void frl_write(const WCHAR *path, const WCHAR *text) {
     DWORD w; WCHAR bom = 0xFEFF; WriteFile(h, &bom, 2, &w, NULL); WriteFile(h, text, (DWORD)lstrlenW(text) * 2, &w, NULL); CloseHandle(h);
 }
 static void frl_clean(WCHAR *s) { for (; *s; s++) if (*s == '\t' || *s == '\r' || *s == '\n') *s = ' '; }
-static void frl_save(void) {
-    FrlBuf b = { 0 };
-    for (int i = 0; i < g_nfrl; i++) { FrlRule *r = &g_frl[i]; frl_clean(r->name); frl_clean(r->src); frl_clean(r->dst); frl_clean(r->exts); frl_clean(r->pat); frl_clean(r->excl); WCHAR nums[160];
-        wfmt(nums, 160, L"%d\t%d\t%d\t%d\t%d\t%d\t%d\n", r->enabled, r->action, r->rec, r->minkb, r->maxkb, r->mind, r->maxd);
-        frlb_add(&b, r->name); frlb_add(&b, L"\t"); frlb_add(&b, r->src); frlb_add(&b, L"\t"); frlb_add(&b, r->dst); frlb_add(&b, L"\t"); frlb_add(&b, r->exts); frlb_add(&b, L"\t"); frlb_add(&b, r->pat); frlb_add(&b, L"\t"); frlb_add(&b, r->excl); frlb_add(&b, L"\t"); frlb_add(&b, nums); }
-    WCHAR p[MAX_PATH]; frl_path(p, 0); frl_write(p, b.s ? b.s : L""); free(b.s);
+static void frl_dir(WCHAR *o) {   /* the rule files (.wr) live next to the game / Winlator backups: D:\Games\Backups by default */
+    WCHAR d[MAX_PATH]; d[0] = 0; gs_folder(d); scpy(o, MAX_PATH, d); int l = lstrlenW(o); while (l > 3 && o[l - 1] == '\\') o[--l] = 0;
+    if (o[0] && !dir_exists(o)) SHCreateDirectoryExW(NULL, o, NULL);
+    if (!o[0] || !dir_exists(o)) scpy(o, MAX_PATH, CONFIG_DIR);
+}
+static void frl_save_rule(FrlRule *r) {   /* one rule = one .wr file */
+    WCHAR dir[MAX_PATH]; frl_dir(dir);
+    if (!r->file[0]) {
+        WCHAR nm[100]; scpy(nm, 100, r->name); for (WCHAR *z = nm; *z; z++) if (wcschr(L"\\/:*?\"<>|\t\r\n", *z)) *z = '_';
+        { int l = lstrlenW(nm); while (l > 0 && (nm[l - 1] == ' ' || nm[l - 1] == '.')) nm[--l] = 0; } if (!nm[0]) scpy(nm, 100, L"Rule");
+        for (int k = 1; k < 1000; k++) { WCHAR fn[140], full[MAX_PATH]; if (k == 1) wfmt(fn, 140, L"%ls.wr", nm); else wfmt(fn, 140, L"%ls (%d).wr", nm, k); path_join(full, MAX_PATH, dir, fn); if (!path_exists(full)) { scpy(r->file, MAX_PATH, full); break; } }
+    }
+    if (!r->file[0]) return;
+    frl_clean(r->name); frl_clean(r->src); frl_clean(r->dst); frl_clean(r->exts); frl_clean(r->pat); frl_clean(r->excl); frl_clean(r->note); frl_clean(r->icon); WCHAR nums[160];
+    wfmt(nums, 160, L"%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%u\t%u\t", r->enabled, r->action, r->rec, r->minkb, r->maxkb, r->mind, r->maxd, r->sched, r->every, r->todh, r->todm, r->lastlo, r->lasthi);
+    FrlBuf b = { 0 }; frlb_add(&b, L"WSFM-RULE 1\n"); frlb_add(&b, r->name); frlb_add(&b, L"\t"); frlb_add(&b, r->src); frlb_add(&b, L"\t"); frlb_add(&b, r->dst); frlb_add(&b, L"\t"); frlb_add(&b, r->exts); frlb_add(&b, L"\t"); frlb_add(&b, r->pat); frlb_add(&b, L"\t"); frlb_add(&b, r->excl); frlb_add(&b, L"\t"); frlb_add(&b, nums); frlb_add(&b, r->note); frlb_add(&b, L"\t"); frlb_add(&b, r->icon); frlb_add(&b, L"\n");
+    frl_write(r->file, b.s ? b.s : L""); free(b.s);
+}
+static int frl_parse_line(WCHAR *ln, FrlRule *r) {   /* name, src, dst, exts, pattern, exclude, enabled, action, recursive, minKB, maxKB, minDays, maxDays (tab separated) */
+    int ll = lstrlenW(ln); if (ll && ln[ll - 1] == 0x0D) ln[ll - 1] = 0;
+    WCHAR *f[24]; int nf = 0; WCHAR *q = ln; while (nf < 24) { f[nf++] = q; WCHAR *tb = wcschr(q, '\t'); if (!tb) break; *tb = 0; q = tb + 1; }
+    if (nf < 13) return 0; memset(r, 0, sizeof *r); r->every = 60; r->todh = 9; scpy(r->name, 80, f[0]); scpy(r->src, 600, f[1]); scpy(r->dst, MAX_PATH, f[2]); scpy(r->exts, 160, f[3]); scpy(r->pat, 120, f[4]); scpy(r->excl, 120, f[5]);
+    r->enabled = _wtoi(f[6]); r->action = _wtoi(f[7]); r->rec = _wtoi(f[8]); r->minkb = _wtoi(f[9]); r->maxkb = _wtoi(f[10]); r->mind = _wtoi(f[11]); r->maxd = _wtoi(f[12]); if (r->action < 0 || r->action > 2) r->action = 0; if (r->minkb < 0) r->minkb = 0; if (r->maxkb < 0) r->maxkb = 0; if (r->mind < 0) r->mind = 0; if (r->maxd < 0) r->maxd = 0;
+    if (nf >= 18) { r->sched = _wtoi(f[13]); r->every = _wtoi(f[14]); r->todh = _wtoi(f[15]); r->todm = _wtoi(f[16]); r->lastlo = (unsigned)wcstoul(f[17], NULL, 10); if (nf >= 19) r->lasthi = (unsigned)wcstoul(f[18], NULL, 10); }
+    if (nf >= 20) scpy(r->note, 400, f[19]); if (nf >= 21) { int il = lstrlenW(f[20]); while (il && (f[20][il - 1] == 0x0D || f[20][il - 1] == 0x0A)) f[20][--il] = 0; scpy(r->icon, MAX_PATH, f[20]); }
+    if (r->sched < 0 || r->sched > 3) r->sched = 0; if (r->every < 1) r->every = 60; if (r->todh < 0 || r->todh > 23) r->todh = 9; if (r->todm < 0 || r->todm > 59) r->todm = 0;
+    return 1;
 }
 static void frl_load(void) {
-    if (g_frl_loaded) return; g_frl_loaded = 1; g_nfrl = 0; WCHAR p[MAX_PATH]; frl_path(p, 0); WCHAR *t = frl_read(p); if (!t) return; WCHAR *ln = t;
-    while (*ln && g_nfrl < FRL_MAX) {
-        WCHAR *nl = wcschr(ln, '\n'); if (nl) *nl = 0; int ll = lstrlenW(ln); if (ll && ln[ll - 1] == 0x0D) ln[ll - 1] = 0;
-        WCHAR *f[14]; int nf = 0; WCHAR *q = ln; while (nf < 14) { f[nf++] = q; WCHAR *tb = wcschr(q, '\t'); if (!tb) break; *tb = 0; q = tb + 1; }
-        if (nf >= 13) { FrlRule *r = &g_frl[g_nfrl++]; memset(r, 0, sizeof *r); scpy(r->name, 80, f[0]); scpy(r->src, 600, f[1]); scpy(r->dst, MAX_PATH, f[2]); scpy(r->exts, 160, f[3]); scpy(r->pat, 120, f[4]); scpy(r->excl, 120, f[5]);
-            r->enabled = _wtoi(f[6]); r->action = _wtoi(f[7]); r->rec = _wtoi(f[8]); r->minkb = _wtoi(f[9]); r->maxkb = _wtoi(f[10]); r->mind = _wtoi(f[11]); r->maxd = _wtoi(f[12]); if (r->action < 0 || r->action > 2) r->action = 0; }
-        if (!nl) break; ln = nl + 1;
+    if (g_frl_loaded) return; g_frl_loaded = 1; g_nfrl = 0; WCHAR dir[MAX_PATH], pat[MAX_PATH]; frl_dir(dir); path_join(pat, MAX_PATH, dir, L"*.wr");
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(pat, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do { if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || g_nfrl >= FRL_MAX) continue; WCHAR full[MAX_PATH]; path_join(full, MAX_PATH, dir, fd.cFileName); WCHAR *t = frl_read(full); if (!t) continue;
+            WCHAR *ln = t; while (*ln) { WCHAR *nl = wcschr(ln, '\n'); if (nl) *nl = 0; if (wcsncmp(ln, L"WSFM-RULE", 9) && wcschr(ln, '\t')) { FrlRule r; if (frl_parse_line(ln, &r)) { scpy(r.file, MAX_PATH, full); g_frl[g_nfrl++] = r; } break; } if (!nl) break; ln = nl + 1; }
+            free(t); } while (FindNextFileW(h, &fd)); FindClose(h);
     }
-    free(t);
+    if (!g_nfrl) {   /* first start after the update: bring the old single-file rules over */
+        WCHAR lp[MAX_PATH]; frl_path(lp, 0); WCHAR *t = frl_read(lp);
+        if (t) { WCHAR *ln = t; while (*ln && g_nfrl < FRL_MAX) { WCHAR *nl = wcschr(ln, '\n'); if (nl) *nl = 0; FrlRule r; if (wcschr(ln, '\t') && frl_parse_line(ln, &r)) { r.file[0] = 0; g_frl[g_nfrl] = r; frl_save_rule(&g_frl[g_nfrl]); g_nfrl++; } if (!nl) break; ln = nl + 1; }
+            free(t); if (g_nfrl) { WCHAR bk[MAX_PATH + 12]; wfmt(bk, MAX_PATH + 12, L"%ls.imported", lp); MoveFileW(lp, bk); } }
+    }
+}
+/* ---- change history: every batch rename, file-rule run and game-save restore is logged in <backups>\logs and can be undone for N days (Settings) ---- */
+static u64 ft_u64(FILETIME f) { return ((u64)f.dwHighDateTime << 32) | f.dwLowDateTime; }
+static void hlog_dir(WCHAR *o) { WCHAR d[MAX_PATH]; frl_dir(d); path_join(o, MAX_PATH, d, L"logs"); if (!dir_exists(o)) SHCreateDirectoryExW(NULL, o, NULL); }
+static struct { int on, src, n, nstaged; WCHAR title[100], stage[MAX_PATH]; FrlBuf b; } g_hl;
+static void hlog_begin(int src, const WCHAR *title) {
+    if (g_hl.on) hlog_end(); free(g_hl.b.s); memset(&g_hl, 0, sizeof g_hl); g_hl.on = 1; g_hl.src = src; scpy(g_hl.title, 100, title ? title : L""); frl_clean(g_hl.title); if (src == HK_GAME) { WCHAR *xe = PathFindExtensionW(g_hl.title); if (*xe) *xe = 0; }
+}
+static void hlog_add(int kind, const WCHAR *a, const WCHAR *b) {   /* kind 0: moved / renamed a -> b, 1: b was created (copy / restored file), 2: a was replaced / deleted, the old file is at b in the Recycle Bin */
+    if (!g_hl.on || g_hl.n >= 400000) return; WCHAR k[16]; wfmt(k, 16, L"O\t%d\t", kind);
+    frlb_add(&g_hl.b, k); frlb_add(&g_hl.b, a ? a : L""); frlb_add(&g_hl.b, L"\t"); frlb_add(&g_hl.b, b ? b : L""); frlb_add(&g_hl.b, L"\n"); g_hl.n++;
+}
+static void hlog_end(void) {
+    if (!g_hl.on) return; g_hl.on = 0;
+    if (g_hl.stage[0]) {   /* nothing was replaced after all: take the empty folder out of the Recycle Bin again */
+        if (g_hl.nstaged == 0) { RemoveDirectoryW(g_hl.stage); EnterCriticalSection(&g_trash_cs); int l = lstrlenW(base_name(g_hl.stage)); for (int i = 0; i < C.trash_idx.n; i++) { const WCHAR *se = C.trash_idx.v[i]; const WCHAR *bar = wcschr(se, '|'); if (bar && (int)(bar - se) == l && !_wcsnicmp(se, base_name(g_hl.stage), l)) { sl_del(&C.trash_idx, i); break; } } LeaveCriticalSection(&g_trash_cs); }
+        else cfg_save(); }
+    if (g_hl.n > 0 && g_hl.b.s) {
+        SYSTEMTIME st; GetLocalTime(&st); WCHAR runid[40], when[40], head[400], dir[MAX_PATH], fn[160], full[MAX_PATH];
+        wfmt(runid, 40, L"%04d%02d%02d%02d%02d%02d%03d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds); wfmt(when, 40, L"%04d-%02d-%02d %02d:%02d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute);
+        wfmt(head, 400, L"WSFM-LOG 1\nH\t%ls\t%ls\t%d\t%ls\t%d\n", runid, when, g_hl.src, g_hl.title, g_hl.n);
+        hlog_dir(dir); wfmt(fn, 160, L"%ls_%d.wlog", runid, g_hl.src); path_join(full, MAX_PATH, dir, fn);
+        FrlBuf all = { 0 }; frlb_add(&all, head); frlb_add(&all, g_hl.b.s); frl_write(full, all.s ? all.s : L""); free(all.s);
+    }
+    free(g_hl.b.s); memset(&g_hl, 0, sizeof g_hl);
+}
+static int hl_trash(const WCHAR *src, WCHAR *stored) {   /* into the app's Recycle Bin; stored = where it went there */
+    stored[0] = 0; EnterCriticalSection(&g_trash_cs); int ok = trash_put_locked(src);
+    if (ok && C.trash_idx.n) { const WCHAR *e = C.trash_idx.v[C.trash_idx.n - 1]; const WCHAR *bar = wcschr(e, '|'); if (bar) { WCHAR nm[MAX_PATH]; int l = (int)(bar - e); if (l >= MAX_PATH) l = MAX_PATH - 1; memcpy(nm, e, (size_t)l * sizeof(WCHAR)); nm[l] = 0; path_join(stored, MAX_PATH, trash_dir(), nm); } }
+    LeaveCriticalSection(&g_trash_cs); return ok;
+}
+static int hl_stage_make(void) {   /* the Recycle Bin folder "<game> <date time>" that holds every file this restore replaces */
+    if (g_hl.stage[0]) return 1; SYSTEMTIME st; GetLocalTime(&st); WCHAR nm[200], bd[MAX_PATH], orig[MAX_PATH], e[MAX_PATH * 2 + 4], stg[MAX_PATH];
+    wfmt(nm, 200, L"%ls %04d-%02d-%02d %02d-%02d-%02d", g_hl.title[0] ? g_hl.title : L"Game save", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond); for (WCHAR *z = nm; *z; z++) if (wcschr(L"\\/:*?\"<>|", *z)) *z = '_';
+    EnterCriticalSection(&g_trash_cs); unique_name(trash_dir(), nm, 1, stg, MAX_PATH); int ok = CreateDirectoryW(stg, NULL) != 0;
+    if (ok) { frl_dir(bd); path_join(orig, MAX_PATH, bd, nm); wfmt(e, MAX_PATH * 2 + 4, L"%ls|%ls", base_name(stg), orig); sl_add(&C.trash_idx, e); scpy(g_hl.stage, MAX_PATH, stg); }
+    LeaveCriticalSection(&g_trash_cs); return ok;
+}
+static void hlog_replace_file(const WCHAR *dest) {   /* called right before a restore writes a file: the old file goes to the Recycle Bin (and the log) */
+    if (!g_hl.on) return;
+    if (g_hl.src == HK_GAME && path_exists(dest) && !dir_exists(dest) && hl_stage_make()) {
+        WCHAR rel[MAX_PATH], sp[MAX_PATH], par[MAX_PATH]; if (dest[1] == ':') { rel[0] = dest[0]; rel[1] = 0; scat(rel, MAX_PATH, dest + 2); } else scpy(rel, MAX_PATH, base_name(dest));
+        path_join(sp, MAX_PATH, g_hl.stage, rel); parent_of(sp, par); if (par[0]) SHCreateDirectoryExW(NULL, par, NULL); clear_ro(dest);
+        if (MoveFileExW(dest, sp, MOVEFILE_COPY_ALLOWED)) { hlog_add(4, dest, sp); g_hl.nstaged++; return; }
+    }
+    if (path_exists(dest) && !dir_exists(dest)) { WCHAR st[MAX_PATH]; if (hl_trash(dest, st) && st[0]) hlog_add(2, dest, st); }
+    else if (!path_exists(dest)) hlog_add(1, L"", dest);
+}
+static void hlog_purge(void) {
+    int days = C.log_days; if (days < 1) days = 30; if (days > 3650) days = 3650; FILETIME nowf; GetSystemTimeAsFileTime(&nowf); u64 cut = ft_u64(nowf) - (u64)days * 864000000000ULL;
+    WCHAR dir[MAX_PATH], pat[MAX_PATH]; hlog_dir(dir); static const WCHAR *const ex[2] = { L"*.wlog", L"*.wlogu" };
+    for (int k = 0; k < 2; k++) { path_join(pat, MAX_PATH, dir, ex[k]); WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(pat, &fd); if (h == INVALID_HANDLE_VALUE) continue;
+        do { if (ft_u64(fd.ftLastWriteTime) < cut) { WCHAR f[MAX_PATH]; path_join(f, MAX_PATH, dir, fd.cFileName); DeleteFileW(f); } } while (FindNextFileW(h, &fd)); FindClose(h); }
+}
+typedef struct { WCHAR file[MAX_PATH], when[24], title[100]; int src, n, undone; } HEnt;
+static HEnt *g_he; static int g_nhe, g_hfilter;
+static int hent_cmp(const void *a, const void *b) { return wcscmp(base_name(((const HEnt *)b)->file), base_name(((const HEnt *)a)->file)); }
+static int hlog_head(const WCHAR *path, HEnt *e) {
+    HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL); if (h == INVALID_HANDLE_VALUE) return 0;
+    WCHAR buf[1100]; DWORD got = 0; if (!ReadFile(h, buf, 2000, &got, NULL)) got = 0; CloseHandle(h); buf[got / 2] = 0; WCHAR *ln = buf; if (ln[0] == 0xFEFF) ln++;
+    while (*ln) { WCHAR *nl = wcschr(ln, '\n'); if (nl) *nl = 0;
+        if (ln[0] == 'H' && ln[1] == '\t') { WCHAR *f[8]; int k = 0; WCHAR *z = ln; while (k < 8) { f[k++] = z; WCHAR *tb = wcschr(z, '\t'); if (!tb) break; *tb = 0; z = tb + 1; } if (k >= 6) { scpy(e->when, 24, f[2]); e->src = _wtoi(f[3]); scpy(e->title, 100, f[4]); e->n = _wtoi(f[5]); return 1; } return 0; }
+        if (!nl) break; ln = nl + 1; }
+    return 0;
+}
+static void hlog_scan(int filter) {
+    free(g_he); g_he = NULL; g_nhe = 0; int cap = 400; g_he = (HEnt *)calloc(cap, sizeof(HEnt)); if (!g_he) return;
+    WCHAR dir[MAX_PATH], pat[MAX_PATH]; hlog_dir(dir); static const WCHAR *const ex[2] = { L"*.wlog", L"*.wlogu" };
+    for (int k = 0; k < 2; k++) { path_join(pat, MAX_PATH, dir, ex[k]); WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(pat, &fd); if (h == INVALID_HANDLE_VALUE) continue;
+        do { if (g_nhe >= cap) break; HEnt *e = &g_he[g_nhe]; memset(e, 0, sizeof *e); path_join(e->file, MAX_PATH, dir, fd.cFileName); e->undone = k == 1; if (hlog_head(e->file, e) && (!filter || e->src == filter)) g_nhe++; } while (FindNextFileW(h, &fd)); FindClose(h); }
+    qsort(g_he, g_nhe, sizeof(HEnt), hent_cmp);
+}
+static void hlog_undo(const WCHAR *file) {
+    WCHAR *t = frl_read(file); if (!t) { toast(L"The log file could not be read"); return; }
+    WCHAR **ln = NULL; int nl = 0, cl = 0;
+    for (WCHAR *q = t; *q;) { WCHAR *e = wcschr(q, '\n'); if (e) *e = 0; if (q[0] == 'O' && q[1] == '\t') { if (nl == cl) { int nc = cl ? cl * 2 : 1024; WCHAR **nv = (WCHAR **)realloc(ln, (size_t)nc * sizeof(WCHAR *)); if (!nv) break; ln = nv; cl = nc; } ln[nl++] = q; } if (!e) break; q = e + 1; }
+    int ok = 0, fail = 0;
+    for (int i = nl - 1; i >= 0; i--) {
+        WCHAR *f[4]; int k = 0; WCHAR *z = ln[i]; while (k < 4) { f[k++] = z; WCHAR *tb = wcschr(z, '\t'); if (!tb) break; *tb = 0; z = tb + 1; }
+        if (k < 4) { fail++; continue; } int kind = _wtoi(f[1]), good = 0; const WCHAR *a = f[2], *b = f[3];
+        if (kind == 0) { if (path_exists(b) && !path_exists(a)) { WCHAR par[MAX_PATH]; parent_of(a, par); if (par[0]) SHCreateDirectoryExW(NULL, par, NULL); good = MoveFileExW(b, a, MOVEFILE_COPY_ALLOWED) != 0; } }
+        else if (kind == 1) { if (!path_exists(b)) good = 1; else if (!dir_exists(b)) { clear_ro(b); good = DeleteFileW(b) != 0; } }
+        else if (kind == 4) { if (path_exists(b)) { if (path_exists(a) && !dir_exists(a)) { WCHAR tmp[MAX_PATH]; hl_trash(a, tmp); } { WCHAR par[MAX_PATH]; parent_of(a, par); if (par[0]) SHCreateDirectoryExW(NULL, par, NULL); } good = MoveFileExW(b, a, MOVEFILE_COPY_ALLOWED) != 0; } }
+        else if (kind == 2) { if (path_exists(b)) { if (path_exists(a) && !dir_exists(a)) { WCHAR tmp[MAX_PATH]; hl_trash(a, tmp); } good = trash_restore_one(b); } }
+        if (good) ok++; else fail++;
+    }
+    free(ln); free(t); WCHAR nf[MAX_PATH + 4]; wfmt(nf, MAX_PATH + 4, L"%lsu", file); MoveFileW(file, nf);
+    WCHAR m[200]; if (fail) wfmt(m, 200, L"Undone: %d change(s) restored, %d could not be restored (changed or removed since)", ok, fail); else wfmt(m, 200, L"Undone: %d change(s) restored", ok); toast(m); reload(1);
+}
+static void hist_build(Dlg *d) {
+    static const WCHAR *const nm[4] = { L"All changes", L"Batch rename", L"File & folder rules", L"Game save restores" }; WCHAR b[300];
+    hlog_scan(g_hfilter); dlg_head(d, g_hfilter >= 1 && g_hfilter <= 3 ? nm[g_hfilter] : nm[0]);
+    wfmt(b, 300, L"Changes are kept for %d days (Settings). Click an entry to undo it. Files replaced or deleted go to the Recycle Bin first, so they can be brought back.", C.log_days > 0 ? C.log_days : 30); dlg_note(d, b);
+    if (!g_nhe) dlg_note(d, L"No changes recorded yet.");
+    for (int i = 0; i < g_nhe; i++) { HEnt *e = &g_he[i]; WCHAR t[220], sb[220]; wfmt(t, 220, L"%ls   -   %ls", e->when, e->title); wfmt(sb, 220, L"%ls  -  %d change(s)  -  %ls", e->src >= 1 && e->src <= 3 ? nm[e->src] : L"", e->n, e->undone ? L"already undone" : L"click to undo"); dlg_item(d, 100 + i, t, sb, e->undone); }
+}
+static int hist_act(Dlg *d, Row *r, int id) {
+    (void)d; if (!r) return id;
+    if (id >= 100 && id < 100 + g_nhe) { HEnt *e = &g_he[id - 100]; if (e->undone) { toast(L"This change was already undone"); return 0; }
+        WCHAR q[300]; wfmt(q, 300, L"Undo \"%ls\" (%d change(s))?", e->title, e->n); if (fm_msgbox(q, L"History", MB_YESNO | MB_ICONQUESTION) == IDYES) hlog_undo(e->file); }
+    return 0;
+}
+static void show_history(int filter) {
+    g_hfilter = filter; hlog_purge(); Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"History"); d.w = px(700); d.h = px(660); d.build = hist_build; d.act = hist_act; dlg_foot(&d, 99, L"Close", 1); dlg_run(&d); free(g_he); g_he = NULL; g_nhe = 0;
 }
 /* the plan = every file the rules would touch */
 typedef struct { WCHAR *src, *dst; u64 size; int action; } FrlPlan;
@@ -12381,6 +12814,7 @@ static void frl_walk(const FrlRule *r, const WCHAR *root, const WCHAR *dir, int 
     do {
         if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
         if (g_nfrlp >= 5000) { g_frlptrunc = 1; break; }
+        if (lstrlenW(dir) + 1 + lstrlenW(fd.cFileName) >= MAX_PATH - 8) continue;   /* too long for the buffers: never touch a truncated path */
         WCHAR full[MAX_PATH]; path_join(full, MAX_PATH, dir, fd.cFileName);
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
             if (r->rec && depth < 12 && !(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) { if (r->action != 2 && dl && !_wcsicmp(full, r->dst)) continue; frl_walk(r, root, full, depth + 1, now); }
@@ -12399,6 +12833,7 @@ static void frl_walk(const FrlRule *r, const WCHAR *root, const WCHAR *dir, int 
             WCHAR dd[MAX_PATH]; scpy(dd, MAX_PATH, r->dst);
             if (r->rec && _wcsicmp(dir, root)) { const WCHAR *rel = dir + lstrlenW(root); while (*rel == '\\') rel++; if (*rel) path_join(dd, MAX_PATH, r->dst, rel); }
             if (!_wcsicmp(dir, dd)) continue;   /* already in its destination folder */
+            if (lstrlenW(dd) + 1 + lstrlenW(fd.cFileName) >= MAX_PATH - 12) continue;
             path_join(dst, MAX_PATH, dd, fd.cFileName);
         }
         frlp_add(full, dst, sz, r->action);
@@ -12425,24 +12860,18 @@ static void frl_hist_save(const WCHAR *newtext) {   /* keeps the last 10 runs */
     frlb_add(&o, newtext); frl_write(hp, o.s ? o.s : L""); free(o.s);
 }
 static void frl_exec(const WCHAR *runname) {
-    SYSTEMTIME st; GetLocalTime(&st); WCHAR runid[40], when[40], head[300], nums[40];
-    wfmt(runid, 40, L"%04d%02d%02d%02d%02d%02d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond); wfmt(when, 40, L"%04d-%02d-%02d %02d:%02d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute);
-    FrlBuf fl = { 0 }; int ok = 0, fail = 0, del = 0, moved = 0;
+    int ok = 0, fail = 0; hlog_begin(HK_RULE, runname);
     for (int i = 0; i < g_nfrlp; i++) {
         FrlPlan *p = &g_frlp[i]; int good = 0;
-        if (p->action == 2) {
-            WCHAR from[MAX_PATH + 2]; memset(from, 0, sizeof from); scpy(from, MAX_PATH, p->src); SHFILEOPSTRUCTW fo; memset(&fo, 0, sizeof fo); fo.wFunc = FO_DELETE; fo.pFrom = from; fo.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
-            good = !SHFileOperationW(&fo) && !fo.fAnyOperationsAborted; if (good) del++;
-        } else {
+        if (p->action == 2) { WCHAR st[MAX_PATH]; good = hl_trash(p->src, st); if (good && st[0]) hlog_add(2, p->src, st); }
+        else {
             WCHAR dir[MAX_PATH], dst[MAX_PATH]; scpy(dst, MAX_PATH, p->dst); parent_of(dst, dir); SHCreateDirectoryExW(NULL, dir, NULL); frl_unique(dst);
             good = p->action == 1 ? CopyFileW(p->src, dst, TRUE) : MoveFileExW(p->src, dst, MOVEFILE_COPY_ALLOWED);
-            if (good) { moved++; frlb_add(&fl, L"F\t"); frlb_add(&fl, runid); frlb_add(&fl, L"\t"); frlb_add(&fl, p->src); frlb_add(&fl, L"\t"); frlb_add(&fl, dst); frlb_add(&fl, p->action ? L"\t1\n" : L"\t0\n"); }
+            if (good) { if (p->action == 1) hlog_add(1, L"", dst); else hlog_add(0, p->src, dst); }
         }
         if (good) ok++; else fail++;
     }
-    FrlBuf all = { 0 }; WCHAR rn[100]; scpy(rn, 100, runname); frl_clean(rn); wfmt(nums, 40, L"%d\t%d\n", moved, del); wfmt(head, 300, L"R\t%ls\t%ls\t%ls\t", runid, when, rn);
-    frlb_add(&all, head); frlb_add(&all, nums); if (fl.s) frlb_add(&all, fl.s); frl_hist_save(all.s ? all.s : L""); free(fl.s); free(all.s);
-    WCHAR m[160]; if (fail) wfmt(m, 160, L"File rules: %d done, %d failed", ok, fail); else wfmt(m, 160, L"File rules: %d file(s) done", ok); toast(m); reload(1);
+    hlog_end(); WCHAR m[160]; if (fail) wfmt(m, 160, L"File rules: %d done, %d failed", ok, fail); else wfmt(m, 160, L"File rules: %d file(s) done - undo in History", ok); toast(m); reload(1);
 }
 static int frl_last_run(WCHAR *runid, WCHAR *name, WCHAR *when, int *nf, int *nd) {
     WCHAR hp[MAX_PATH]; frl_path(hp, 1); WCHAR *t = frl_read(hp); if (!t) return 0; int found = 0; WCHAR *q = t;
@@ -12481,7 +12910,9 @@ static void frlp_build(Dlg *d) {
     if (g_nfrlp > 40) { wfmt(b, 300, L"... and %d more", g_nfrlp - 40); dlg_note(d, b); }
 }
 static int frlp_act(Dlg *d, Row *r, int id) { (void)d; (void)r; return id; }
-static void frl_preview_run(int ridx) {   /* ridx < 0: all enabled rules */
+static void frl_preview_run_i(int ridx);
+static void frl_preview_run(int ridx) { g_frl_busy++; frl_preview_run_i(ridx); g_frl_busy--; }
+static void frl_preview_run_i(int ridx) {   /* ridx < 0: all enabled rules */
     frlp_clear(); int bad = 0;
     if (ridx >= 0) { if (!frl_collect(&g_frl[ridx])) bad = 1; wfmt(g_frlp_title, 160, L"Preview: %ls", g_frl[ridx].name); scpy(g_frlp_name, 100, g_frl[ridx].name); }
     else { for (int i = 0; i < g_nfrl; i++) if (g_frl[i].enabled && !frl_collect(&g_frl[i])) bad++; scpy(g_frlp_title, 160, L"Preview: all enabled rules"); scpy(g_frlp_name, 100, L"All rules"); }
@@ -12510,45 +12941,104 @@ static FrlRule g_frle; static int g_frle_idx;
 static const WCHAR *const FRL_ACT[] = { L"Move", L"Copy", L"Delete (Recycle Bin)" };
 static void frle_build(Dlg *d) {
     dlg_head(d, g_frle_idx < 0 ? L"New rule" : L"Edit rule");
-    dlg_text(d, 10, L"Rule name", g_frle.name, 80); dlg_check(d, 11, L"Rule is on", &g_frle.enabled); dlg_choice(d, 12, L"Action", &g_frle.action, FRL_ACT, 3);
+    dlg_text(d, 10, L"Rule name", g_frle.name, 80); dlg_text(d, 50, L"Note (shown in the rule window)", g_frle.note, 400);
+    dlg_kv(d, L"Icon", g_frle.icon[0] ? base_name(g_frle.icon) : L"default"); dlg_btn(d, 51, L"Choose an icon or picture for this rule..."); if (g_frle.icon[0]) dlg_btn(d, 52, L"Use the default icon");
+ dlg_check(d, 11, L"Rule is on", &g_frle.enabled); dlg_choice(d, 12, L"Action", &g_frle.action, FRL_ACT, 3);
     dlg_head(d, L"Source folders"); dlg_text(d, 13, L"Folders (separate with ;)", g_frle.src, 600); dlg_btn(d, 30, L"Add a source folder..."); dlg_check(d, 14, L"Include sub-folders (keeps their folder structure)", &g_frle.rec);
     if (g_frle.action != 2) { dlg_head(d, L"Destination"); dlg_text(d, 15, L"Destination folder", g_frle.dst, MAX_PATH); dlg_btn(d, 31, L"Choose destination folder..."); }
     dlg_head(d, L"Which files"); dlg_text(d, 16, L"File types (e.g. jpg;png;gif)", g_frle.exts, 160); dlg_text(d, 17, L"Name pattern (e.g. IMG_*)", g_frle.pat, 120); dlg_text(d, 18, L"Leave out names (e.g. *_keep*)", g_frle.excl, 120);
     dlg_spin(d, 19, L"At least this big (KB, 0 = any)", &g_frle.minkb, 0, 2000000000, 100, NULL); dlg_spin(d, 20, L"At most this big (KB, 0 = any)", &g_frle.maxkb, 0, 2000000000, 100, NULL);
     dlg_spin(d, 21, L"Older than (days, 0 = any)", &g_frle.mind, 0, 36500, 1, NULL); dlg_spin(d, 22, L"Newer than (days, 0 = any)", &g_frle.maxd, 0, 36500, 1, NULL);
+    { static const WCHAR *const sch[4] = { L"Only when I run it (open the .wr file)", L"Automatically every N minutes", L"Automatically when the app starts", L"Automatically every day at a set time" };
+      dlg_head(d, L"When should it run?"); dlg_choice(d, 40, L"Run", &g_frle.sched, sch, 4);
+      if (g_frle.sched == 1) { dlg_spin(d, 41, L"Every (minutes)", &g_frle.every, 1, 100000, 5, NULL); dlg_btn(d, 42, L"10 minutes"); dlg_btn(d, 43, L"1 hour"); dlg_btn(d, 44, L"6 hours"); dlg_btn(d, 45, L"10 hours"); }
+      if (g_frle.sched == 3) { dlg_spin(d, 46, L"Hour (0-23)", &g_frle.todh, 0, 23, 1, NULL); dlg_spin(d, 47, L"Minute (0-59)", &g_frle.todm, 0, 59, 5, NULL); }
+      if (g_frle.sched) dlg_note(d, L"Automatic runs do not ask first. Every change is logged in History and can be undone; deleted files go to the Recycle Bin. The app must be running."); }
 }
 static int frle_act(Dlg *d, Row *r, int id) {
     if (!r) return id;
+    if (id == 52) { g_frle.icon[0] = 0; return 0; }
+    if (id == 51) { WCHAR fn[MAX_PATH] = L""; OPENFILENAMEW o; memset(&o, 0, sizeof o); o.lStructSize = sizeof o; o.hwndOwner = d->hw; o.lpstrFilter = L"Icons and pictures\0*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif\0All files\0*.*\0"; o.lpstrFile = fn; o.nMaxFile = MAX_PATH; o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR; if (GetOpenFileNameW(&o)) scpy(g_frle.icon, MAX_PATH, fn); return 0; }
+    if (id >= 42 && id <= 45) { static const int mins[4] = { 10, 60, 360, 600 }; g_frle.every = mins[id - 42]; return 0; }
     if (id == 30 || id == 31) { WCHAR pth[MAX_PATH]; if (fd_pick_folder(d->hw, id == 30 ? L"Choose a source folder" : L"Choose the destination folder", pth, 1)) { if (id == 31) scpy(g_frle.dst, MAX_PATH, pth); else { if (g_frle.src[0]) scat(g_frle.src, 600, L";"); scat(g_frle.src, 600, pth); } } }
     return 0;
 }
-static void frl_edit(int idx, int tmpl) {
+static void frl_edit_i(int idx, int tmpl);
+static void frl_edit(int idx, int tmpl) { g_frl_busy++; frl_edit_i(idx, tmpl); g_frl_busy--; }
+static void frl_edit_i(int idx, int tmpl) {
     g_frle_idx = idx; memset(&g_frle, 0, sizeof g_frle);
-    if (idx >= 0) g_frle = g_frl[idx]; else { g_frle.enabled = 1; if (tmpl >= 0) frl_template(&g_frle, tmpl); else { scpy(g_frle.name, 80, L"New rule"); WCHAR up[MAX_PATH]; if (GetEnvironmentVariableW(L"USERPROFILE", up, MAX_PATH)) path_join(g_frle.src, MAX_PATH, up, L"Downloads"); } }
+    if (idx >= 0) g_frle = g_frl[idx]; else { g_frle.enabled = 1; g_frle.every = 60; g_frle.todh = 9; if (tmpl >= 0) frl_template(&g_frle, tmpl); else { scpy(g_frle.name, 80, L"New rule"); WCHAR up[MAX_PATH]; if (GetEnvironmentVariableW(L"USERPROFILE", up, MAX_PATH)) path_join(g_frle.src, MAX_PATH, up, L"Downloads"); } }
     Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rule"); d.w = px(660); d.h = px(740); d.build = frle_build; d.act = frle_act;
     dlg_foot(&d, 1, L"Save", 1); dlg_foot(&d, 4, L"Save and preview", 0); if (idx >= 0) dlg_foot(&d, 5, L"Delete rule", 0); dlg_foot(&d, 2, L"Cancel", 0);
     int res = dlg_run(&d); int at = idx;
-    if (res == 1 || res == 4) { if (!g_frle.name[0]) scpy(g_frle.name, 80, L"Rule"); if (idx < 0) { if (g_nfrl >= FRL_MAX) { toast(L"Too many rules"); return; } at = g_nfrl++; } g_frl[at] = g_frle; frl_save(); if (res == 4) frl_preview_run(at); }
-    else if (res == 5 && idx >= 0) { for (int i = idx; i < g_nfrl - 1; i++) g_frl[i] = g_frl[i + 1]; g_nfrl--; frl_save(); }
+    if (res == 1 || res == 4) { if (!g_frle.name[0]) scpy(g_frle.name, 80, L"Rule"); if (idx < 0) { if (g_nfrl >= FRL_MAX) { toast(L"Too many rules"); return; } at = g_nfrl++; } g_frl[at] = g_frle; frl_save_rule(&g_frl[at]); if (res == 4) frl_preview_run(at); }
+    else if (res == 5 && idx >= 0) { if (g_frl[idx].file[0]) DeleteFileW(g_frl[idx].file); for (int i = idx; i < g_nfrl - 1; i++) g_frl[i] = g_frl[i + 1]; g_nfrl--; }
 }
 static void frlm_build(Dlg *d) {
     WCHAR b[300], sm[300], nm[120]; dlg_head(d, L"File rules");
     dlg_note(d, L"A rule picks files in source folders by type, name, size or age and moves, copies or deletes them. You always get a preview first, and the last run can be undone.");
+    { WCHAR dr[MAX_PATH], nb[360]; frl_dir(dr); wfmt(nb, 360, L"Every rule is saved as its own .wr file in %ls (double-click a .wr file there to edit it).", dr); dlg_note(d, nb); }
     if (!g_nfrl) dlg_note(d, L"No rules yet - add one below or start from a template.");
     for (int i = 0; i < g_nfrl; i++) { frl_summary(&g_frl[i], sm, 300); wfmt(nm, 120, L"%ls%ls", g_frl[i].enabled ? L"" : L"(off)  ", g_frl[i].name); dlg_item(d, 100 + i, nm, sm, 0); }
     dlg_head(d, L"Add a rule"); dlg_btn(d, 1, L"New empty rule");
     dlg_btn(d, 10, L"Template: images"); dlg_btn(d, 11, L"Template: videos"); dlg_btn(d, 12, L"Template: music"); dlg_btn(d, 13, L"Template: documents"); dlg_btn(d, 14, L"Template: archives and installers"); dlg_btn(d, 15, L"Template: screenshots"); dlg_btn(d, 16, L"Template: old downloads to Recycle Bin");
     dlg_head(d, L"Run"); dlg_btn(d, 2, L"Preview and run all rules that are on");
-    WCHAR rid[40], rn[100], rw[40]; int nf = 0, nd = 0; if (frl_last_run(rid, rn, rw, &nf, &nd)) { wfmt(b, 300, L"Last run: %ls  (%ls) - %d moved / copied, %d deleted", rn, rw, nf, nd); dlg_note(d, b); dlg_btn(d, 3, L"Undo the last run"); }
+    dlg_btn(d, 3, L"History - undo earlier runs...");
 }
 static int frlm_act(Dlg *d, Row *r, int id) {
     (void)d; if (!r) return id;
     if (id == 1) frl_edit(-1, -1); else if (id >= 10 && id <= 16) frl_edit(-1, id - 10); else if (id == 2) { if (!g_nfrl) toast(L"Add a rule first"); else frl_preview_run(-1); }
-    else if (id == 3) frl_undo(); else if (id >= 100 && id < 100 + FRL_MAX) { if (id - 100 < g_nfrl) frl_edit(id - 100, -1); }
+    else if (id == 3) show_history(HK_RULE); else if (id >= 100 && id < 100 + FRL_MAX) { if (id - 100 < g_nfrl) frl_edit(id - 100, -1); }
     return 0;
 }
+static void frl_sched_text(const FrlRule *r, WCHAR *o, int cap, int brief) {
+    if (r->sched == 1) { if (r->every % 60 == 0) wfmt(o, cap, brief ? L"every %d h" : L"Automatically every %d hour(s)", r->every / 60); else wfmt(o, cap, brief ? L"every %d min" : L"Automatically every %d minute(s)", r->every); }
+    else if (r->sched == 2) scpy(o, cap, brief ? L"at start" : L"Automatically when the app starts");
+    else if (r->sched == 3) wfmt(o, cap, brief ? L"daily %02d:%02d" : L"Automatically every day at %02d:%02d", r->todh, r->todm);
+    else scpy(o, cap, brief ? L"manual" : L"Only when you run it");
+}
+static void read_rules(Tab *t) {
+    if (!g_frl_busy) g_frl_loaded = 0; frl_load();
+    for (int i = 0; i < g_nfrl; i++) {
+        FrlRule *r = &g_frl[i]; Item *it = tab_add(t); scpy(it->name, 256, r->name); scpy(it->path, MAX_PATH, r->file); it->ord = i; WIN32_FILE_ATTRIBUTE_DATA ad;
+        if (r->file[0] && GetFileAttributesExW(r->file, GetFileExInfoStandard, &ad)) { it->mt = ad.ftLastWriteTime; it->size = ((u64)ad.nFileSizeHigh << 32) | ad.nFileSizeLow; }
+        WCHAR sc[40]; frl_sched_text(r, sc, 40, 1); wfmt(it->type, 64, L"%ls rule - %ls%ls", r->action == 2 ? L"Delete" : r->action ? L"Copy" : L"Move", sc, r->enabled ? L"" : L" (off)");
+    }
+}
+static void frlpop_build(Dlg *d) {
+    FrlRule *r = &g_frl[g_pop_idx]; WCHAR sm[300], sc[120], last[60]; dlg_head(d, r->name); frl_summary(r, sm, 300); dlg_note(d, sm); if (r->note[0]) dlg_note(d, r->note); frl_sched_text(r, sc, 120, 0); dlg_kv(d, L"Runs", sc);
+    if (r->lastlo || r->lasthi) { FILETIME ft; ft.dwLowDateTime = r->lastlo; ft.dwHighDateTime = r->lasthi; fmt_date(&ft, last, 60); } else scpy(last, 60, L"never"); dlg_kv(d, L"Last automatic run", last);
+    dlg_kv(d, L"Status", r->enabled ? L"On" : L"Off (automatic runs and Run all skip it)"); dlg_kv(d, L"Rule file", base_name(r->file));
+    dlg_note(d, L"Run shows a preview of the exact files first and changes nothing until you confirm. Edit changes the rule and its schedule.");
+}
+static int frlpop_act(Dlg *d, Row *r, int id) { (void)d; if (!r) return id; return 0; }
+static void frl_popup(int idx) {   /* a .wr file was opened: run it, change it, or cancel */
+    if (idx < 0 || idx >= g_nfrl) return; g_frl_busy++; g_pop_idx = idx; Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File & folder rule"); d.w = px(620); d.h = px(520); d.build = frlpop_build; d.act = frlpop_act;
+    dlg_foot(&d, 1, L"Run...", 1); dlg_foot(&d, 2, L"Edit rule", 0); dlg_foot(&d, 3, L"History", 0); dlg_foot(&d, 4, L"Cancel", 0);
+    int res = dlg_run(&d); if (res == 1) frl_preview_run(idx); else if (res == 2) frl_edit(idx, -1); else if (res == 3) show_history(HK_RULE);
+    g_frl_busy--; reload(1);
+}
+static void frl_run_silent(int i) {   /* automatic run: no preview; everything is logged and undoable, deletes go to the Recycle Bin */
+    FrlRule *r = &g_frl[i]; g_frl_busy++; frlp_clear(); if (frl_collect(r) && g_nfrlp > 0) frl_exec(r->name); frlp_clear();
+    FILETIME n; GetSystemTimeAsFileTime(&n); r->lastlo = n.dwLowDateTime; r->lasthi = n.dwHighDateTime; frl_save_rule(r); g_frl_busy--;
+}
+static void frl_autorun(int onstart) {
+    if (g_frl_busy) return; g_frl_loaded = 0; frl_load(); FILETIME nf; GetSystemTimeAsFileTime(&nf); u64 now = ft_u64(nf);
+    for (int i = 0; i < g_nfrl; i++) {
+        FrlRule *r = &g_frl[i]; if (!r->enabled || !r->sched) continue; int due = 0; u64 last = ((u64)r->lasthi << 32) | r->lastlo;
+        if (r->sched == 2) due = onstart;
+        else if (!onstart && r->sched == 1) { if (!last) { r->lastlo = nf.dwLowDateTime; r->lasthi = nf.dwHighDateTime; frl_save_rule(r); continue; } due = now >= last + (u64)r->every * 600000000ULL; }
+        else if (!onstart && r->sched == 3) { SYSTEMTIME st; GetLocalTime(&st); st.wHour = (WORD)r->todh; st.wMinute = (WORD)r->todm; st.wSecond = 0; st.wMilliseconds = 0; FILETIME lf, ut; if (SystemTimeToFileTime(&st, &lf) && LocalFileTimeToFileTime(&lf, &ut)) { u64 tg = ft_u64(ut); due = now >= tg && last < tg; } }
+        if (due) frl_run_silent(i);
+    }
+}
+static const WCHAR *frl_icon_of(const WCHAR *file) { if (!g_frl_loaded) { if (g_frl_busy) return NULL; frl_load(); } for (int i = 0; i < g_nfrl; i++) if (!_wcsicmp(g_frl[i].file, file)) return g_frl[i].icon[0] ? g_frl[i].icon : NULL; return NULL; }
+static void frl_open_file(const WCHAR *path) {   /* a .wr file was opened in the file list: pop up the run / edit / cancel window */
+    if (!g_frl_busy) g_frl_loaded = 0; frl_load(); for (int i = 0; i < g_nfrl; i++) if (!_wcsicmp(g_frl[i].file, path)) { frl_popup(i); return; }
+    toast(L"This .wr file is not a valid rule file");
+}
 static void show_file_rules(void) {
-    frl_load(); Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rules"); d.w = px(700); d.h = px(740); d.build = frlm_build; d.act = frlm_act; dlg_foot(&d, 99, L"Close", 1); dlg_run(&d);
+    g_frl_busy++; g_frl_loaded = 0; frl_load(); Dlg d; memset(&d, 0, sizeof d); scpy(d.title, 96, L"File rules"); d.w = px(700); d.h = px(740); d.build = frlm_build; d.act = frlm_act; dlg_foot(&d, 99, L"Close", 1); dlg_run(&d); g_frl_busy--; reload(1);
 }
 /* right-click on Back / Forward: the folders visited in this tab */
 static int g_hist_start;
@@ -12557,12 +13047,29 @@ static void hist_menu(int x, int y) {
     PMenu *m = pm_new(); for (int k = to - 1; k >= from; k--) { const WCHAR *pp = t->hist.v[k]; WCHAR lb[MAX_PATH + 8]; if (!pp[0]) scpy(lb, 60, L"This PC"); else if (is_special(pp)) scpy(lb, 60, special_label(pp)); else scpy(lb, MAX_PATH, pp); pm_add(m, CMD_HISTGO0 + (k - from), lb, k == t->hidx, 1); }
     popup_at(m, x, y); pm_free(m);
 }
+/* ---- use this program as the Winlator file manager: C:\Windows\wfm.exe (the original is kept once as wfm_original.exe) ---- */
+static void wfm_paths(WCHAR *wf, WCHAR *wo) { WCHAR wd[MAX_PATH]; if (!GetWindowsDirectoryW(wd, MAX_PATH)) scpy(wd, MAX_PATH, L"C:\\Windows"); path_join(wf, MAX_PATH, wd, L"wfm.exe"); path_join(wo, MAX_PATH, wd, L"wfm_original.exe"); }
+static int wfm_is_ours(void) {
+    WCHAR wf[MAX_PATH], wo[MAX_PATH], me[MAX_PATH]; wfm_paths(wf, wo); if (!GetModuleFileNameW(NULL, me, MAX_PATH)) return 0; WIN32_FILE_ATTRIBUTE_DATA a, b;
+    if (!GetFileAttributesExW(wf, GetFileExInfoStandard, &a) || !GetFileAttributesExW(me, GetFileExInfoStandard, &b)) return 0;
+    return a.nFileSizeLow == b.nFileSizeLow && a.nFileSizeHigh == b.nFileSizeHigh && a.ftLastWriteTime.dwLowDateTime == b.ftLastWriteTime.dwLowDateTime && a.ftLastWriteTime.dwHighDateTime == b.ftLastWriteTime.dwHighDateTime;
+}
+static void wfm_install(void) {
+    WCHAR wf[MAX_PATH], wo[MAX_PATH], me[MAX_PATH]; wfm_paths(wf, wo); if (!GetModuleFileNameW(NULL, me, MAX_PATH)) return;
+    if (!_wcsicmp(me, wf)) { toast(L"This is already C:\\Windows\\wfm.exe"); return; }
+    if (path_exists(wf) && !path_exists(wo)) CopyFileW(wf, wo, TRUE); SetFileAttributesW(wf, FILE_ATTRIBUTE_NORMAL);
+    if (CopyFileW(me, wf, FALSE)) toast(L"FileAngel now replaces wfm.exe - Winlator will open it as its file manager (the original is saved as wfm_original.exe)"); else { WCHAR m[200]; wfmt(m, 200, L"Could not write C:\\Windows\\wfm.exe (error %lu) - start FileAngel with administrator rights", (unsigned long)GetLastError()); toast(m); }
+}
+static void wfm_restore(void) {
+    WCHAR wf[MAX_PATH], wo[MAX_PATH]; wfm_paths(wf, wo); if (!path_exists(wo)) { toast(L"There is no saved original (wfm_original.exe)"); return; }
+    SetFileAttributesW(wf, FILE_ATTRIBUTE_NORMAL); if (CopyFileW(wo, wf, FALSE)) { DeleteFileW(wo); toast(L"The original wfm.exe is back"); } else toast(L"Could not restore wfm.exe - start FileAngel with administrator rights");
+}
 static void do_cmd(int id) {
     Tab *t = curtab(); Item *f = focus_item(t);
     if (av_is(t->path)) { if ((id >= CMD_AV_OPEN && id <= CMD_AV_UP) || id == CMD_COPY || id == CMD_CUT || (id >= CMD_ARC_NEWTAB && id <= CMD_ARC_TAB_MOVE)) { av_cmd(id); return; } if (av_cmd_blocked(id)) { toast(L"Archives are read-only here - use Extract, Copy to or Move to (right-click)"); return; } }
     if (id == CMD_ARC_TAB_COPY || id == CMD_ARC_TAB_MOVE) { toast(L"Open an archive in a tab first - this button copies / moves files out of an open archive"); return; }
     if (id == CMD_ARC_NEWTAB) { if (f && !f->dir && !is_special(t->path) && arc_kind_of(f->path) != ARC_NONE) av_new_tab(f->path); else toast(L"Select an archive file first"); return; }
-    if (id == CMD_BROWSE_ARC) { if (f && !f->dir && !is_special(t->path) && arc_kind_of(f->path) != ARC_NONE) av_enter(f->path); else toast(L"Select an archive file first"); return; }
+    if (id == CMD_BROWSE_ARC) { if (f && !f->dir && !is_special(t->path) && arc_kind_of(f->path) != ARC_NONE) av_new_tab(f->path); else toast(L"Select an archive file first"); return; }
     if (id >= CMD_STYLE0 && id < CMD_STYLE0 + (int)NSTYLES) { scpy(C.os_style, 16, OS_STYLES[id - CMD_STYLE0].key); style_changed(); return; }
     if (id >= CMD_THEME0 && id < CMD_THEME0 + (int)NTHEMES) { scpy(C.theme, 16, FM_THEMES[id - CMD_THEME0].name); style_changed(); return; }
     if (id >= CMD_ACCENT0 && id < CMD_ACCENT0 + 8) { if (is_win10()) scpy(C.accent, 16, FM_ACCENTS[id - CMD_ACCENT0]); else scpy(C.style_accent, 16, FM_ACCENTS[id - CMD_ACCENT0]); style_changed(); return; }
@@ -12624,7 +13131,7 @@ static void do_cmd(int id) {
     case CMD_ACCENT0: { PMenu *ac = pm_new(); add_accent_menu(ac); popup_at(ac, g_rb[0].left, LY.strip.bottom); pm_free(ac); break; }
     case CMD_SUBFOLDERS: C.search_subfolders = !C.search_subfolders; cfg_save(); if (t->filter[0]) { t->filter[0] = 0; apply_search_text(); } redraw(); break;
     case CMD_RESTORE: C.restore_session = !C.restore_session; cfg_save(); break; case CMD_BACKUP: { int r = fm_choice3(L"Backup settings", L"Save all of your settings.\n\nWith icons = a .fmb file with the settings, custom icons (files, folders, buttons), fonts and desktop shortcuts.\nSettings only = a small .json file without icons.", L"With icons (.fmb)", L"Settings only (.json)", L"Cancel"); if (r == 1) backup_full(0, NULL); else if (r == 2) backup_settings(0); } break;
-    case CMD_RESTORE_CFG: { WCHAR f[MAX_PATH] = L""; OPENFILENAMEW o; memset(&o, 0, sizeof o); o.lStructSize = sizeof o; o.hwndOwner = S.hwnd; o.lpstrFilter = L"Files backup (*.fmb;*.json;*.zip)\0*.fmb;*.json;*.zip\0All files\0*.*\0"; o.lpstrFile = f; o.nMaxFile = MAX_PATH; o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST; o.lpstrTitle = L"Restore settings";
+    case CMD_RESTORE_CFG: { WCHAR f[MAX_PATH] = L""; OPENFILENAMEW o; memset(&o, 0, sizeof o); o.lStructSize = sizeof o; o.hwndOwner = S.hwnd; o.lpstrFilter = L"FileAngel backup (*.fmb;*.json;*.zip)\0*.fmb;*.json;*.zip\0All files\0*.*\0"; o.lpstrFile = f; o.nMaxFile = MAX_PATH; o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST; o.lpstrTitle = L"Restore settings";
         if (fm_getopen(&o)) { if (ext_in(PathFindExtensionW(f), L".json.")) { if (CopyFileW(f, CONFIG_PATH, FALSE)) { cfg_load(); update_pal(); apply_fonts(); place_edits(); g_nav_dirty = 1; reload(0); toast(L"Settings restored"); } else toast(L"Could not restore settings"); } else backup_full(1, f); } } break;
     case CMD_AUTO_EN: C.autostart_enabled = !C.autostart_enabled; cfg_save(); break; case CMD_AUTO_ADD: add_autostart(); break; case CMD_AUTO_RUN: run_autostart(1); break; case CMD_AUTO_LOGIN: set_run_at_login(!run_at_login_enabled()); cfg_save(); break;
     case CMD_PIN: if (f) { int k = sl_find(&C.pins, f->path); if (k >= 0) sl_del(&C.pins, k); else sl_add(&C.pins, f->path); cfg_save(); rebuild_view(t); redraw(); } break;
@@ -12649,7 +13156,16 @@ static void do_cmd(int id) {
     case CMD_ZEBRA: C.zebra_on = !C.zebra_on; cfg_save(); redraw(); toast(C.zebra_on ? L"Striped rows on" : L"Striped rows off"); break;
     case CMD_NAVCOL: C.nav_collapsed = !C.nav_collapsed; g_nav_anim = C.anim; if (C.anim) SetTimer(S.hwnd, TIMER_ANIM, 15, NULL); cfg_save(); place_edits(); redraw(); break;
     case CMD_BATCHREN: batch_rename(); break;
-    case CMD_FILERULES: show_file_rules(); break;
+    case CMD_FILERULES: navigate(L"::rules", 1); break;
+    case CMD_RULE_TPL: show_file_rules(); break;
+    case CMD_RULE_ADD: frl_edit(-1, -1); reload(1); break;
+    case CMD_RULE_OPEN: if (f && !wcscmp(t->path, L"::rules")) frl_popup(f->ord); else if (f && !f->dir && ext_in(f->path, L".wr.")) frl_open_file(f->path); else toast(L"Select a rule (or a .wr file) first"); break;
+    case CMD_RULE_RUN: if (f && !wcscmp(t->path, L"::rules")) frl_preview_run(f->ord); else if (f && !f->dir && ext_in(f->path, L".wr.")) frl_open_file(f->path); else toast(L"Select a rule in File & folder rules first"); break;
+    case CMD_RULE_RUNALL: g_frl_loaded = 0; frl_load(); if (!g_nfrl) toast(L"Add a rule first"); else frl_preview_run(-1); break;
+    case CMD_RULE_FOLDER: { WCHAR rd[MAX_PATH]; frl_dir(rd); navigate(rd, 1); break; }
+    case CMD_HIST_ALL: show_history(0); break; case CMD_HIST_RULE: show_history(HK_RULE); break; case CMD_HIST_GAME: show_history(HK_GAME); break; case CMD_HIST_REN: show_history(HK_RENAME); break;
+    case CMD_PICKTAB: pick_cmds(2); break;
+    case CMD_LOCK: wel_lock_cmd(); break; case CMD_UNLOCK: wel_unlock_cmd(); break;
     case CMD_PICKTB: pick_cmds(0); break; case CMD_PICKSB: pick_cmds(1); break;
     case CMD_RBSTYLE: { PMenu *m = pm_new(); static const WCHAR *const nm[4] = { L"Big buttons (icon above the name)", L"Small buttons (icon beside the name)", L"Rows (three small buttons per column)", L"Grid (icons only, two rows)" }; for (int k = 0; k < 4; k++) pm_radio(m, CMD_RBSTYLE0 + k, nm[k], C.rb_style == k, 1); popup_at(m, LY.strip.left + px(8), LY.strip.bottom); pm_free(m); break; }
     case CMD_ANIM: C.anim = !C.anim; cfg_save(); toast(C.anim ? L"Animations on" : L"Animations off"); break;
@@ -12834,7 +13350,7 @@ static void on_lbutton(int x, int y, WPARAM wp) { sugg_hide(); if (!g_ed && pane
     if (in_rect(&LY.sub, x, y)) { do_cmd(CMD_SUBFOLDERS); return; } if (in_rect(&LY.sdrop, x, y)) { search_menu(); return; } if (in_rect(&LY.search, x, y)) { SetFocus(S.e_search); return; }
     if (in_rect(&LY.addr, x, y)) { for (int i = 0; i < S.ncrumbs; i++) if (in_rect(&S.crumbs[i].r, x, y)) { navigate(S.crumbs[i].path, 1); return; } show_addr(); return; }
     if (TABS_ON() && y >= LY.tabs.top && y < LY.tabs.bottom) { for (int i = 0; i < S.ntabs; i++) if (in_rect(&g_tabr[i], x, y)) { if (S.ntabs > 1 && !S.tabs[i].pinned && x > g_tabr[i].right - px(24)) { close_tab(i); return; } { RECT pr = tab_pin_rect(&g_tabr[i], &S.tabs[i]); if (in_rect(&pr, x, y)) { pane_toggle(i); return; } } if (i != S.cur) switch_tab(i); g_tdk = 1; g_tdp = i; g_td = 0; g_tdx = x; g_tdto = -1; SetCapture(S.hwnd); return; } if (in_rect(&g_tabplus, x, y)) new_tab(NULL); return; }
-    for (int i = 0; i < 3; i++) if (in_rect(&LY.views[i], x, y)) { do_cmd(CMD_VDET + i); return; }
+    for (int i = 0; i < 3 && !(C.sb_hide & 2); i++) if (in_rect(&LY.views[i], x, y)) { do_cmd(CMD_VDET + i); return; }
     if (nav_edge_hit(x, y)) { g_navsz = 1; SetCapture(S.hwnd); return; }
     if (LY.split.right > LY.split.left && in_rect(&LY.split, x, y)) { g_splitdrag = 1; SetCapture(S.hwnd); return; }
     if (in_rect(&LY.nav, x, y)) { int i = nav_hit(x, y); if (i < 0) return; NavEnt *e = &S.nav[i];
@@ -12969,6 +13485,9 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (wp == TIMER_SEARCH) { KillTimer(h, TIMER_SEARCH); apply_search_text(); }
         else if (wp == TIMER_UI) { poll_search(); pv_app_poll(); pane_tick(); if (S.toast[0] && GetTickCount() - S.toast_t > 2900 && GetTickCount() - S.toast_t < 3500) redraw(); if (g_thumb_more) redraw(); if (pg_any_active()) redraw(); }
         else if (wp == TIMER_ANIM) anim_tick();
+        else if (wp == 9) frl_autorun(0);
+        else if (wp == 11) { if (C.restore_session && !g_viewer) save_session(); }   /* the open tabs are kept even if the app is killed */
+        else if (wp == 10) { KillTimer(h, 10); hlog_purge(); frl_autorun(1); }
         else if (wp == 7) { poll_search(); if (!S.search) KillTimer(h, 7); }
         else if (wp == TIMER_MORE) { KillTimer(h, TIMER_MORE); redraw(); }
         else if (wp == TIMER_NAV) { static DWORD lastmask; DWORD m = GetLogicalDrives(); if (m != lastmask) { lastmask = m; g_nav_dirty = 1; redraw(); } }
@@ -12985,7 +13504,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (cust_btn_context(x, y)) return 0;
         if (btn_context(x, y)) return 0;
         if (TABS_ON() && y >= LY.tabs.top && y < LY.tabs.bottom) { for (int i = 0; i < S.ntabs; i++) if (in_rect(&g_tabr[i], x, y)) { tab_menu(i, x, y); return 0; } }
-        else if (in_rect(&LY.ribtabs, x, y) || in_rect(&LY.strip, x, y)) { PMenu *m = pm_new(); mi(m, CMD_RIBBON, L"Show command strip", C.ribbon_open, 1); popup_at(m, x, y); pm_free(m); }
+        else if (in_rect(&LY.ribtabs, x, y) || in_rect(&LY.strip, x, y)) { PMenu *m = pm_new(); mi(m, CMD_RIBBON, L"Show command strip", C.ribbon_open, 1); mi(m, CMD_PICKTAB, L"Add a command to this tab...", 0, 1); popup_at(m, x, y); pm_free(m); }
         else if (in_rect(&LY.nav, x, y)) { nav_menu(x, y); }
         else if (vi >= 0) item_menu(x, y); else if (in_rect(&LY.body, x, y)) { sel_clear(curtab()); preview_update(); redraw(); blank_menu(x, y); } return 0; }
     case WM_MBUTTONUP: { int x = GET_X_LPARAM(lp), y = GET_Y_LPARAM(lp); if (TABS_ON() && y >= LY.tabs.top && y < LY.tabs.bottom) for (int i = 0; i < S.ntabs; i++) if (in_rect(&g_tabr[i], x, y)) { close_tab(i); break; } return 0; }
@@ -13009,15 +13528,16 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_COPYDATA: { COPYDATASTRUCT *cd = (COPYDATASTRUCT *)lp; if (cd && cd->lpData && cd->cbData >= 2) { const WCHAR *cp = (const WCHAR *)cd->lpData; if (cp[0] != ':' && !dir_exists(cp) && path_exists(cp)) { scpy(g_gs_pending, MAX_PATH, cp); PostMessageW(h, WM_APP + 31, 0, 0); } else new_tab(!wcscmp(cp, L"::pc") ? L"" : cp); } if (IsIconic(h)) ShowWindow(h, SW_RESTORE); SetForegroundWindow(h); return TRUE; }
     case WM_APP + 31: if (g_gs_pending[0]) { WCHAR gp[MAX_PATH]; scpy(gp, MAX_PATH, g_gs_pending); g_gs_pending[0] = 0; pkg_open(gp); } return 0;
     case WM_CLOSE: if (g_njobs > 0 && !g_viewer) {   /* an operation is still running: stop it cleanly instead of leaving half-written files */
-            if (fm_msgbox(L"Operations (copy, move, compress, extract, backup ...) are still running.\n\nStop them and close Files?", L"Files", MB_YESNO | MB_ICONWARNING) != IDYES) return 0;
+            if (fm_msgbox(L"Operations (copy, move, compress, extract, backup ...) are still running.\n\nStop them and close FileAngel?", L"FileAngel", MB_YESNO | MB_ICONWARNING) != IDYES) return 0;
             pg_cancel_all(); for (int w = 0; w < 60 && g_njobs > 0; w++) { MSG m2; while (PeekMessageW(&m2, NULL, WM_APP_TASKDONE, WM_APP_TASKDONE, PM_REMOVE)) { free((void *)m2.lParam); job_release(); } Sleep(50); } }
         pv_close_full(); vid_close(); save_session(); DestroyWindow(h); return 0;
-    case WM_DESTROY: cancel_search(); bb_free(); PostQuitMessage(0); return 0;
+    case WM_ENDSESSION: if (wp && !g_viewer) save_session(); return 0;
+    case WM_DESTROY: timeEndPeriod(1); cancel_search(); bb_free(); PostQuitMessage(0); return 0;
     }
     return DefWindowProcW(h, msg, wp, lp);
 }
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmd, int show) {
-    (void)hp; (void)cmd; log_init(); detect_wine(); fm_log("Files (C) starting - Wine=%d", ON_WINE); CoInitialize(NULL); OleInitialize(NULL);
+    (void)hp; (void)cmd; timeBeginPeriod(1); log_init(); detect_wine(); fm_log("FileAngel (C) starting - Wine=%d", ON_WINE); CoInitialize(NULL); OleInitialize(NULL);
     int argc = 0; WCHAR **argv = CommandLineToArgvW(GetCommandLineW(), &argc); WCHAR open_path[MAX_PATH] = L"", gs_start[MAX_PATH] = L""; int pc_start = 0;
     for (int i = 1; i < argc; i++) { if (!wcscmp(argv[i], L"--open") && i + 1 < argc) scpy(open_path, MAX_PATH, argv[++i]); else if (argv[i][0] != '-' && !open_path[0]) scpy(open_path, MAX_PATH, argv[i]); }
     for (int i = 1; i < argc; i++) if (!wcscmp(argv[i], L"--safe")) g_safe = 1;
@@ -13035,11 +13555,11 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, LPWSTR cmd, int show) {
     if (!g_viewer && !wcscmp(open_path, L"::pc")) { pc_start = 1; open_path[0] = 0; }
     if (!g_viewer && open_path[0] && open_path[0] != ':' && !dir_exists(open_path) && path_exists(open_path)) { scpy(gs_start, MAX_PATH, open_path); open_path[0] = 0; }
     int x = CW_USEDEFAULT, y = CW_USEDEFAULT; if (C.window_x != CFG_UNSET && C.window_y != CFG_UNSET) { int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN); if (C.window_x > -C.window_w + 100 && C.window_x < sw - 100 && C.window_y > -20 && C.window_y < sh - 100) { x = C.window_x; y = C.window_y; } }
-    HWND w = CreateWindowExW(WS_EX_APPWINDOW, g_viewer ? L"WinShellFM.ViewerHost" : FM_CLASS, L"Files(Winlator/Wine)", WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_CLIPCHILDREN, x, y, C.window_w, C.window_h, NULL, NULL, hi, NULL);
+    HWND w = CreateWindowExW(WS_EX_APPWINDOW, g_viewer ? L"WinShellFM.ViewerHost" : FM_CLASS, L"FileAngel", WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_CLIPCHILDREN, x, y, C.window_w, C.window_h, NULL, NULL, hi, NULL);
     if (!w) { fm_log("CreateWindow failed %lu", GetLastError()); return 1; } update_pal(); apply_fonts(); int restored = 0;
     if (!open_path[0] && C.restore_session && C.session_tabs.n) { for (int i = 0; i < C.session_tabs.n && S.ntabs < FM_MAXTABS; i++) { const WCHAR *p = C.session_tabs.v[i]; if (p[0] && !is_special(p) && !dir_exists(p)) continue; tab_init(&S.tabs[S.ntabs], p); S.tabs[S.ntabs].pinned = sl_find(&C.pinned_tabs, p) >= 0; S.ntabs++; } if (S.ntabs) { restored = 1; S.cur = C.session_cur >= 0 && C.session_cur < S.ntabs ? C.session_cur : 0; pane_restore_flags(); } }
     if (!restored) { WCHAR p[MAX_PATH]; scpy(p, MAX_PATH, open_path[0] ? open_path : C.last_dir); if (p[0] && !is_special(p)) norm_path(p); if (p[0] && !is_special(p) && !dir_exists(p)) p[0] = 0; if (pc_start) p[0] = 0; else if (!p[0]) scpy(p, MAX_PATH, L"::quick"); tab_init(&S.tabs[0], p); S.ntabs = 1; S.cur = 0; } else if (open_path[0]) new_tab(open_path); else if (pc_start) new_tab(L"");
-    vl_apply(curtab()->path); set_search_text(curtab()->filter); reload(0); set_title(); place_edits(); if (!g_viewer) { SetTimer(w, TIMER_UI, 250, NULL); SetTimer(w, TIMER_NAV, 2000, NULL); }
+    vl_apply(curtab()->path); set_search_text(curtab()->filter); reload(0); set_title(); place_edits(); if (!g_viewer) { SetTimer(w, TIMER_UI, 250, NULL); SetTimer(w, TIMER_NAV, 2000, NULL); SetTimer(w, 9, 30000, NULL); SetTimer(w, 10, 6000, NULL); SetTimer(w, 11, 60000, NULL); }
     if (g_viewer) viewer_start(); else { if (!g_viewer && C.gs_auto && !gs_assoc_ok()) gs_associate_quiet();
     ShowWindow(w, show); UpdateWindow(w); run_autostart(0); if (gs_start[0]) { scpy(g_gs_pending, MAX_PATH, gs_start); PostMessageW(w, WM_APP + 31, 0, 0); } }
     if (!g_viewer) { int td = today_days(); if (C.about_day <= 0 || td - C.about_day >= 15) { C.about_day = td; cfg_save(); PostMessageW(w, WM_APP + 9, 0, 0); } }
