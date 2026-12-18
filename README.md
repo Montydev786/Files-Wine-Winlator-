@@ -331,3 +331,14 @@ The default-settings backup you mentioned was not attached, so the defaults are 
 - **Lock (.wel)**: File tab / right-click > *Lock with password (.wel)*: AES-256 (CTR) + HMAC-SHA256, key from PBKDF2-SHA256 (100000 rounds). Optional security questions let you unlock if you forget the password (answers are never stored). Open a `.wel` file (or *Unlock*) to restore the files / folders next to it. Wrong password and damaged files are detected.
 - **File rules**: each rule can have a text note and its own icon / picture (shown on its `.wr` file and in the rule window). The rules now have their own strip tab *File rules*.
 - **Tabs** are restored on start (on by default, Settings > General) and also saved every minute and at Windows shutdown. Timers run at 1 ms resolution for smoother scrolling and animation.
+
+## Update 8
+- **Default layout**: the command strip tabs/buttons, toolbar (added buttons and hidden standard buttons) and status bar buttons of the author's own settings backup are now the defaults for a new settings file. Settings > General > *Restore the default command strip, toolbar and status bar* brings them back at any time. (Only these three things; nothing else is taken from that backup.)
+- **File dialog** (Open / Save / folder picker) now draws the same file icons as the file list.
+- **Button style: Mixed** (Style & Look > Button style): important commands are big buttons, the others small buttons stacked three per column, with thin lines between the groups, like the Windows 10 Explorer ribbon.
+- **Tools tab > Right-click menu**: switch the commands of the file list's right-click menu on or off (like *Toolbar buttons*).
+- **Setup / Settings: wfm.exe is replaced by force** - read-only or running `wfm.exe` is renamed aside (`wfm.exe.old`) and replaced; if that is impossible the replacement is scheduled for the next restart.
+- **Animations**: smooth colour fades when the mouse moves over toolbar / strip / status buttons and file rows, a quick fade-in when you open a folder or switch tabs, and a colour fade when the theme changes (Settings: Animations on/off).
+- **Progress**: panels show the percentage, can be shown as a **circle** instead of a bar (Settings > General) and have a **Background** button that shrinks a running operation to a small chip (click it to open the panel again). File-rule runs, batch rename, undo and redo now show progress too (Esc stops them).
+- **History**: every entry has **Undo**, **Redo** and **Show** (a separate window listing every change of that task). Batch renames are logged like the other tasks. Undoing a game save restore first deletes the restored files, then brings the old ones back from the Recycle Bin and removes the empty restore folder there.
+- **Refresh**: new refresh icon; the list refreshes by itself after actions (Settings > General, on by default).

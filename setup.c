@@ -77,6 +77,12 @@ static int make_link(const WCHAR *lnk, const WCHAR *target, const WCHAR *workdir
     if (SUCCEEDED(sl->lpVtbl->QueryInterface(sl, &IID_IPersistFile, (void **)&pf)) && pf) { ok = SUCCEEDED(pf->lpVtbl->Save(pf, lnk, TRUE)); pf->lpVtbl->Release(pf); }
     sl->lpVtbl->Release(sl); return ok;
 }
+static int force_copy(const WCHAR *src, const WCHAR *dst) {   /* 1 = replaced now, 2 = after the next restart, 0 = failed (also works for read-only or running files) */
+    WCHAR old[MAX_PATH + 8], nw[MAX_PATH + 8]; SetFileAttributesW(dst, FILE_ATTRIBUTE_NORMAL); if (CopyFileW(src, dst, FALSE)) return 1;
+    wfmt(old, MAX_PATH + 8, L"%ls.old", dst); SetFileAttributesW(old, FILE_ATTRIBUTE_NORMAL); DeleteFileW(old);
+    if (MoveFileExW(dst, old, MOVEFILE_REPLACE_EXISTING)) { if (CopyFileW(src, dst, FALSE)) { DeleteFileW(old); return 1; } if (!file_exists(dst)) MoveFileExW(old, dst, MOVEFILE_REPLACE_EXISTING); }
+    wfmt(nw, MAX_PATH + 8, L"%ls.new", dst); if (CopyFileW(src, nw, FALSE) && MoveFileExW(nw, dst, MOVEFILE_DELAY_UNTIL_REBOOT | MOVEFILE_REPLACE_EXISTING)) return 2; return 0;
+}
 static void link_path(int which /* 0 start menu, 1 desktop */, WCHAR *o) {
     WCHAR d[MAX_PATH] = L""; if (which == 0) special(CSIDL_PROGRAMS, d); else special(CSIDL_DESKTOPDIRECTORY, d);
     if (!d[0]) { WCHAR h[MAX_PATH]; if (!GetEnvironmentVariableW(L"USERPROFILE", h, MAX_PATH)) scpy(h, MAX_PATH, L"C:\\users\\Public"); path_join(d, MAX_PATH, h, which == 0 ? L"Start Menu\\Programs" : L"Desktop"); }
@@ -121,7 +127,7 @@ static int install_all(void) {
     if (O.wfm) {   /* FileAngel becomes the file manager Winlator starts: C:\Windows\wfm.exe (the original is kept once as wfm_original.exe) */
         WCHAR wd[MAX_PATH], wf[MAX_PATH], wo[MAX_PATH]; if (!GetWindowsDirectoryW(wd, MAX_PATH)) scpy(wd, MAX_PATH, L"C:\\Windows"); path_join(wf, MAX_PATH, wd, L"wfm.exe"); path_join(wo, MAX_PATH, wd, L"wfm_original.exe");
         if (file_exists(wf) && !file_exists(wo)) CopyFileW(wf, wo, TRUE); SetFileAttributesW(wf, FILE_ATTRIBUTE_NORMAL);
-        if (CopyFileW(exe, wf, FALSE)) { say(L"%ls is now the Winlator file manager (%ls)", APP_TITLE, wf); lstrcatW(lb, L"wfm=1\r\n"); } else say(L"Could not replace %ls (error %lu) - run Setup with administrator rights.", wf, (unsigned long)GetLastError());
+        int fr = force_copy(exe, wf); if (fr == 1) { say(L"%ls is now the Winlator file manager (%ls)", APP_TITLE, wf); lstrcatW(lb, L"wfm=1\r\n"); } else if (fr == 2) { say(L"wfm.exe is in use - it will be replaced after the next restart"); lstrcatW(lb, L"wfm=1\r\n"); } else say(L"Could not replace %ls (error %lu) - run Setup with administrator rights.", wf, (unsigned long)GetLastError());
     }
     { DWORD e2 = 0; write_file(lg, (const BYTE *)lb, (DWORD)(lstrlenW(lb) * sizeof(WCHAR)), &e2); } free(lb); step(100); say(L"Done."); return 1;
 }
@@ -138,7 +144,7 @@ static int uninstall_all(const WCHAR *dir, int keepcfg) {
     int nl = 0, wfm = 0; { HANDLE hf = CreateFileW(lg, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); if (hf != INVALID_HANDLE_VALUE) { DWORD sz = GetFileSize(hf, NULL), rd = 0; if (sz && sz < (1u << 20)) { WCHAR *tx = (WCHAR *)calloc(sz / 2 + 2, sizeof(WCHAR)); if (ReadFile(hf, tx, sz, &rd, NULL)) { WCHAR *p = tx[0] == 0xFEFF ? tx + 1 : tx; while (*p) { WCHAR *e = wcschr(p, '\n'); if (e) *e = 0; int l = lstrlenW(p); while (l && (p[l - 1] == '\r')) p[--l] = 0; if (!wcsncmp(p, L"link=", 5)) { if (del_try(p + 5)) say(L"Removed shortcut %ls", p + 5); nl++; } if (!wcsncmp(p, L"wfm=", 4)) wfm = 1; if (!e) break; p = e + 1; } } free(tx); } CloseHandle(hf); } }
     if (wfm) {   /* give Winlator its own wfm.exe back */
         WCHAR wd[MAX_PATH], wf[MAX_PATH], wo[MAX_PATH]; if (!GetWindowsDirectoryW(wd, MAX_PATH)) scpy(wd, MAX_PATH, L"C:\\Windows"); path_join(wf, MAX_PATH, wd, L"wfm.exe"); path_join(wo, MAX_PATH, wd, L"wfm_original.exe"); SetFileAttributesW(wf, FILE_ATTRIBUTE_NORMAL);
-        if (file_exists(wo)) { if (CopyFileW(wo, wf, FALSE)) { del_try(wo); say(L"Restored the original wfm.exe"); } else say(L"Could not restore wfm.exe - the original is still saved as wfm_original.exe"); } else { del_try(wf); say(L"Removed %ls", wf); }
+        if (file_exists(wo)) { if (force_copy(wo, wf) == 1) { del_try(wo); say(L"Restored the original wfm.exe"); } else say(L"Could not restore wfm.exe - the original is still saved as wfm_original.exe"); } else { del_try(wf); say(L"Removed %ls", wf); }
     }
     if (!nl) { WCHAR l[MAX_PATH]; for (int w = 0; w < 2; w++) { link_path(w, l); if (file_exists(l)) { del_try(l); say(L"Removed shortcut %ls", l); } } }
     step(30); if (file_exists(exe)) { if (del_try(exe)) say(L"Removed %ls", APP_EXE); else { say(L"Could not remove %ls - close FileAngel first and run the uninstaller again.", APP_EXE); ok = 0; } }
