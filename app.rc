@@ -15,12 +15,12 @@ BEGIN
     BLOCK "040904B0"
     BEGIN
       VALUE "CompanyName", "Monty"
-      VALUE "FileDescription", "Files - a file manager application for Wine & Winlator"
+      VALUE "FileDescription", "FileAngel - a file manager application for Wine & Winlator"
       VALUE "FileVersion", "3.1.0.0"
-      VALUE "InternalName", "WinShellFM"
+      VALUE "InternalName", "FileAngel"
       VALUE "LegalCopyright", "Made and developed by Monty - github.com/monty786-dev/Winlator-Files-Application"
-      VALUE "OriginalFilename", "WinShellFM.exe"
-      VALUE "ProductName", "Files"
+      VALUE "OriginalFilename", "FileAngel.exe"
+      VALUE "ProductName", "FileAngel"
       VALUE "ProductVersion", "3.1.0.0"
     END
   END
