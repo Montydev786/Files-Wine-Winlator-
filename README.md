@@ -342,3 +342,12 @@ The default-settings backup you mentioned was not attached, so the defaults are 
 - **Progress**: panels show the percentage, can be shown as a **circle** instead of a bar (Settings > General) and have a **Background** button that shrinks a running operation to a small chip (click it to open the panel again). File-rule runs, batch rename, undo and redo now show progress too (Esc stops them).
 - **History**: every entry has **Undo**, **Redo** and **Show** (a separate window listing every change of that task). Batch renames are logged like the other tasks. Undoing a game save restore first deletes the restored files, then brings the old ones back from the Recycle Bin and removes the empty restore folder there.
 - **Refresh**: new refresh icon; the list refreshes by itself after actions (Settings > General, on by default).
+
+## Update 9
+- **Back button also goes up**: Back goes back through the visited folders; when there is nothing to go back to (or Shift is held) it goes up one folder.
+- **History buttons**: Rename history sits next to Batch rename (Home, File and Share tabs); every history button has its own icon and name (All history, Rename history, Rules history, Save history).
+- **Game save undo** also removes the folders the restore had to create, so the game folder is exactly as before the restore.
+- **Open with** is a two-step window: click a program to select it, then press *Open* (this time) or *Always open* (remembered for the file type); *Choose another app...* adds any program. Picking a program from the Open with submenu opens this window with it already selected.
+- **Right-click menu like Windows 11**: a row of icons (cut, copy, rename, lock, delete) on top, then Open, Open with, Extract / Compress to, Pin to top, Add to bookmarks, Desktop shortcut (name / icon), Properties, and *Show more options* for the full classic menu. Rounded menu with shadow; switch it off in Settings > General.
+- **Mixed button style** rewritten: every command belongs to a named group (Clipboard, Organise, New, Compress, Layout...), big and small buttons per group, thin lines between groups and the group name underneath - on every tab.
+- **File icons**: Excel (sheet), Word (W), PowerPoint (pie chart), Access (database), PDF (ribbon), text (lines), C / C++ / H / Python (code letters), music (notes), pictures (landscape) and video (film strip) each have their own picture and colour (from 20 px up).
