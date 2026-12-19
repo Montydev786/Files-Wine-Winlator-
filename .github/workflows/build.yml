@@ -5,7 +5,7 @@ name: Build FileAngel
 # (Actions tab > Build FileAngel > Run workflow).
 
 on:
-  push:
+ # push:
     branches: ['**']
     tags: ['v*']
   pull_request:
